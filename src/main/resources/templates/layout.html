@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#315f7b">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${title} + ' | ДенталКлиника'">ДенталКлиника</title>
+    <link th:href="@{/css/bootstrap.min.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/icons-fallback.css}">
+    <script th:src="@{/js/bootstrap.bundle.min.js}" defer></script>
+    <link rel="stylesheet" th:href="@{/css/clinic.css}">
+    <link rel="stylesheet" th:href="@{/css/liquid-glass.css}">
+    <link rel="stylesheet" th:href="@{/css/prism.css}">
+    <link rel="stylesheet" th:href="@{/css/liquid-ui-kit.css}">
+    <script th:src="@{/js/clinic.js}" defer></script>
+</head>
+</html>

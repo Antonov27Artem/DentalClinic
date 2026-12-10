@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.env
+.DS_Store
+
+# Uploaded doctor portraits
+/uploads/

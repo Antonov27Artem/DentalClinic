@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Регистратура')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="container pb-5 reception" th:attr="data-today=${today}">
+  <h1>Регистратура</h1>
+  <a class="btn btn-outline-primary mb-3" th:href="@{/reception/register}">Создать аккаунт пациента</a>
+  <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+  <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+  <template id="availableSlots">
+    <span th:each="s : ${slots}" th:attr="data-id=${s.id},data-doctor=${s.doctor.id},data-name=${s.doctor.fullName + ' — ' + s.doctor.specialization},data-date=${#temporals.format(s.startsAt,'yyyy-MM-dd')},data-time=${#temporals.format(s.startsAt,'HH:mm')},data-end=${#temporals.format(s.endsAt,'HH:mm')}"></span>
+  </template>
+  <section class="card p-3 p-md-4 mb-4">
+    <h2 class="h4">Запись пациента</h2>
+    <div th:if="${#lists.isEmpty(doctors)}" class="alert alert-info">Врачи ещё не добавлены. Обратитесь к администратору.</div>
+    <form class="reception-book" id="receptionBook" method="post" th:action="@{/reception/book}">
+      <div>
+        <label class="form-label" for="patient">Пациент</label>
+        <input id="patient" class="form-control" type="text" list="patientSuggestions" placeholder="Введите фамилию, имя или отчество" autocomplete="off" required aria-describedby="patientHint">
+        <datalist id="patientSuggestions"><option th:each="p : ${patients}" th:value="${p.fullName + ' (#' + p.id + ')'}" th:attr="data-id=${p.id},data-name=${p.fullName},label=${p.birthDate}"></option></datalist>
+        <input type="hidden" name="patientId" id="patientId">
+        <div id="patientHint" class="form-text mb-3">Начните вводить ФИО и выберите пациента из подсказок.</div>
+        <label class="form-label" for="bookDoctor">Врач</label>
+        <select id="bookDoctor" class="form-select mb-3" required><option value="">Выберите врача</option><option th:each="d : ${doctors}" th:value="${d.id}" th:disabled="${d.visitPrice == null}" th:text="${d.fullName + ' — ' + d.specialization + (d.visitPrice == null ? ' (тариф не установлен)' : '')}"></option></select>
+      </div>
+      <div><div th:replace="~{reception/calendar :: picker}"></div><button class="btn btn-primary mt-3" disabled>Записать</button></div>
+    </form>
+  </section>
+  <section class="card p-3 p-md-4">
+    <h2 class="h4">Приёмы</h2>
+    <div id="visitLayout" class="visit-layout">
+      <div class="visit-list"><table class="table"><thead><tr><th>Дата и время</th><th>Пациент</th><th>Врач</th><th>Стоимость</th><th>Статус</th><th>Действия</th></tr></thead>
+        <tbody><tr th:each="a : ${appointments}">
+          <td data-label="Дата и время" th:text="${#temporals.format(a.appointmentDateTime,'dd.MM.yyyy HH:mm')}"></td>
+          <td data-label="Пациент" th:text="${a.patient.fullName}"></td><td data-label="Врач" th:text="${a.doctor.fullName + ' — ' + a.doctor.specialization}"></td><td data-label="Стоимость"><span th:text="${a.visitPrice != null ? #numbers.formatDecimal(a.visitPrice,1,2) + ' ₽' : 'Не зафиксирована'}"></span><small class="d-block text-muted" th:if="${a.service != null}" th:text="${a.service.name}"></small></td><td data-label="Статус" th:text="${a.status}"></td>
+          <td><div class="visit-actions">
+            <form th:if="${a.status == 'Запланирован' and a.arrivedAt == null}" method="post" th:action="@{/reception/{id}/arrive(id=${a.id})}">
+              <button class="btn btn-sm" title="Отметить прибытие">Пациент прибыл</button>
+            </form>
+            <button type="button" class="btn btn-sm arrived" th:if="${a.arrivedAt != null}" disabled>✓ Пациент прибыл</button>
+            <form th:if="${a.status == 'Запланирован' or a.status == 'Ожидает'}" method="post" th:action="@{/reception/{id}/cancel(id=${a.id})}" onsubmit="return confirm('Отменить приём?')">
+              <button class="btn btn-sm cancel-visit">Отменить</button>
+            </form>
+            <button type="button" class="btn btn-sm" th:if="${a.status == 'Запланирован'}" aria-controls="movePanel" aria-expanded="false"
+              th:data-move="@{/reception/{id}/reschedule(id=${a.id})}" th:attr="data-doctor=${a.doctor.id}, data-context=${a.patient.fullName + ' · ' + a.doctor.fullName + ' — ' + a.doctor.specialization + ' · ' + #temporals.format(a.appointmentDateTime,'dd.MM.yyyy HH:mm')}">Перенести</button>
+          </div></td>
+        </tr><tr th:if="${#lists.isEmpty(appointments)}"><td colspan="6">Нет записей</td></tr></tbody>
+      </table></div>
+      <aside class="glass-panel p-3" id="movePanel" aria-labelledby="moveTitle" hidden>
+        <h3 id="moveTitle" class="h5" tabindex="-1">Перенос приёма</h3><p class="small" id="moveContext"></p>
+        <form method="post" th:action="@{/reception/reschedule}" id="moveForm">
+          <div th:replace="~{reception/calendar :: picker}"></div>
+          <div class="visit-actions mt-3"><button class="btn btn-primary" disabled>Сохранить перенос</button><button type="button" class="btn" id="closeMove">Закрыть</button></div>
+        </form>
+      </aside>
+    </div>
+  </section>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+<script th:src="@{/js/reception.js}" defer></script>
+</body></html>

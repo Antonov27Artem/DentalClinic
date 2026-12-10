@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Страница не найдена')}"></head>
+<body class="login-page prism-error">
+<main class="error-layout">
+    <a class="error-brand" th:href="@{/}"><img class="clinic-mark" th:src="@{/images/clinic-mark.svg}" width="44" height="44" alt=""><span class="brand-word">Дентал<span>Клиника</span></span></a>
+    <div class="error-number" aria-hidden="true">404</div>
+    <section class="card login-card error-card">
+        
+        <h1>Страница не найдена</h1>
+        <p class="login-subtitle">Запрошенная страница не найдена. Проверьте адрес или вернитесь на главную.</p>
+        <a class="btn btn-primary" th:href="@{/}">На главную <span aria-hidden="true">&#8594;</span></a>
+    </section>
+</main>
+</body></html>

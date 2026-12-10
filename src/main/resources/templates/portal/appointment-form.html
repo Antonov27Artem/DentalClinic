@@ -1,0 +1,73 @@
+
+<!DOCTYPE html><html lang="ru" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{layout :: head('Запись на приём')}"></head><body>
+<div th:replace="~{fragments :: patientNavbar}"></div><main class="container pb-5 booking-page" style="max-width:980px">
+<div class="page-heading"><div><div class="eyebrow">ОНЛАЙН-ЗАПИСЬ</div><h1 class="mb-0">Выберите удобное время</h1><p class="text-muted small mt-2 mb-0">Выберите врача, дату и свободное время.</p></div></div>
+<form class="card form-card booking-card" th:action="@{/portal/appointments}" th:object="${form}" method="post" id="bookingForm">
+<div class="booking-step"><span class="step-number">01</span><div><h2>Специалист и стоимость приёма</h2><p>Выберите врача, к которому хотите записаться.</p></div></div>
+<div th:if="${#lists.isEmpty(doctors)}" class="alert alert-info">Врачи ещё не добавлены. Запись станет доступна после появления специалистов и расписания.</div>
+<div class="row g-3"><div class="col-lg-7"><label class="form-label">Врач *</label><select class="form-select" th:field="*{doctorId}" id="doctorSelect" required><option value="">Выберите врача</option><option th:each="d : ${doctors}" th:value="${d.id}" th:attr="data-photo=${d.photoUrl != null ? d.photoUrl : ''},data-price=${d.visitPrice != null ? d.visitPrice : ''}" th:disabled="${d.visitPrice == null}" th:text="${d.fullName + ' — ' + d.specialization + (d.visitPrice == null ? ' (тариф не установлен)' : '')}"></option></select><div class="doctor-selection-preview mt-3 d-none" id="doctorPreview"><img id="selectedDoctorPhoto" alt="Фото выбранного врача" class="rounded-4" style="width:84px;height:84px;object-fit:cover"><span class="small text-muted ms-2" id="selectedDoctorPhotoLabel"></span></div><div class="text-danger" th:errors="*{doctorId}"></div></div><div class="col-lg-5"><label class="form-label">Стоимость приёма</label><div class="selected-service-price mt-2" id="selectedServicePrice" aria-live="polite">Выберите врача</div></div></div>
+<div class="booking-divider"></div><div class="booking-step"><span class="step-number">02</span><div><h2>Дата визита</h2><p>Выберите день — покажем свободные часы выбранного врача.</p></div></div>
+<div class="calendar-panel border rounded-4 p-3" id="patientCalendarPanel">
+<div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+<button class="btn btn-sm btn-outline-secondary calendar-month-arrow" type="button" id="patientCalendarPrev" aria-label="Предыдущий месяц"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<strong aria-live="polite" id="patientCalendarMonth" class="text-capitalize">Выберите врача</strong>
+<button class="btn btn-sm btn-outline-secondary calendar-month-arrow" type="button" id="patientCalendarNext" aria-label="Следующий месяц"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<div class="patient-calendar-weekdays mb-2"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+<div id="patientCalendarDays" class="patient-calendar-days"></div>
+<div class="small text-muted mt-3" id="patientCalendarHint">Сначала выберите врача — календарь покажет дни со свободным временем.</div>
+</div>
+<input id="visitDate" class="form-control date-input visually-hidden" type="date" th:min="${minDate}" required aria-label="Выбранная дата приёма">
+<div class="booking-step mt-4"><span class="step-number">03</span><div><h2>Свободное время</h2><p>Врач публикует свободные интервалы самостоятельно. Выберите подходящий вариант.</p></div></div><div id="slotStatus" class="slot-status" aria-live="polite">Сначала выберите врача и дату.</div><div id="slotGrid" class="slot-grid" aria-label="Свободное время врача"></div>
+<input type="hidden" th:field="*{appointmentDateTime}" id="appointmentDateTime"><div class="text-danger mt-2" th:errors="*{appointmentDateTime}"></div>
+<div class="booking-divider"></div><label class="form-label" for="notes">Комментарий для клиники</label><textarea class="form-control" rows="3" th:field="*{notes}" id="notes" placeholder="Например, кратко опишите причину обращения"></textarea><div class="text-danger" th:errors="*{notes}"></div>
+<div class="booking-summary mt-4"><div><span class="summary-label">Выбранное время</span><strong id="selectedSlotLabel">Пока не выбрано</strong></div><i class="bi bi-calendar2-check"></i></div><div class="alert alert-info mt-3"><i class="bi bi-info-circle me-2"></i>После отправки запись сразу появится в расписании выбранного врача. Регистратура не требуется.</div>
+<div class="d-flex flex-wrap gap-2 mt-3"><button class="btn btn-primary btn-lg" id="submitBooking" disabled><i class="bi bi-calendar-check me-2"></i>Подтвердить запись</button><a class="btn btn-outline-secondary btn-lg" th:href="@{/portal}">Вернуться в кабинет</a></div></form></main>
+<div th:replace="~{fragments :: footer}"></div>
+
+<script>
+(() => {
+ const doctor=document.getElementById('doctorSelect'),date=document.getElementById('visitDate'),grid=document.getElementById('slotGrid'),status=document.getElementById('slotStatus'),hidden=document.getElementById('appointmentDateTime'),label=document.getElementById('selectedSlotLabel'),submit=document.getElementById('submitBooking'),price=document.getElementById('selectedServicePrice');
+ const cal=document.getElementById('patientCalendarDays'),monthLabel=document.getElementById('patientCalendarMonth'),hint=document.getElementById('patientCalendarHint');
+ const preview=document.getElementById('doctorPreview'),previewImage=document.getElementById('selectedDoctorPhoto'),previewLabel=document.getElementById('selectedDoctorPhotoLabel');
+ const today=new Date();today.setHours(0,0,0,0);let shown=new Date(today.getFullYear(),today.getMonth(),1),selectedDate='';
+ const monthNames=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+ const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ const updateDoctorPhoto=()=>{const o=doctor.selectedOptions[0],src=o?.dataset.photo||'';if(src){previewImage.src=src;previewLabel.textContent=o.textContent;preview.classList.remove('d-none');}else{previewImage.removeAttribute('src');preview.classList.add('d-none');}};
+ const reset=()=>{hidden.value='';label.textContent='Пока не выбрано';submit.disabled=true;grid.replaceChildren();};
+ const updatePrice=()=>{const o=doctor.selectedOptions[0],v=o?.dataset.price;if(!doctor.value||v==null||v===''){price.textContent='Выберите врача с установленной стоимостью';price.classList.remove('has-price');return;}price.textContent=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v))+' ₽';price.classList.add('has-price');};
+ updatePrice();
+ let slotRequest = 0;
+ async function loadSlots(){const request = ++slotRequest;reset();if(!doctor.value||!date.value){status.textContent='Сначала выберите врача и дату.';return;}status.textContent='Проверяем расписание…';try{const r=await fetch(`/portal/availability?doctorId=${encodeURIComponent(doctor.value)}&date=${encodeURIComponent(date.value)}`,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error();const slots=await r.json();if(request !== slotRequest)return;const free=slots.filter(x=>x.available).length;status.textContent=free?`Свободно ${free} из ${slots.length} интервалов`:'На эту дату свободного времени нет. Выберите другой день.';slots.forEach(slot=>{const b=document.createElement('button');b.type='button';b.className='time-tile'+(slot.available?'':' is-busy');b.textContent=slot.time+' – '+slot.endTime;b.disabled=!slot.available;if(slot.available)b.addEventListener('click',()=>{grid.querySelectorAll('.time-tile').forEach(t=>t.classList.remove('is-selected'));b.classList.add('is-selected');hidden.value=`${date.value}T${slot.time}`;label.textContent=`${date.value.split('-').reverse().join('.')} · ${slot.time}`;submit.disabled=false;});grid.appendChild(b);});}catch(e){if(request !== slotRequest)return;status.textContent='Не удалось загрузить расписание. Попробуйте позже.';}}
+ let monthRequest = 0;
+ let renderedMonth = null;
+ async function renderCalendar(){
+ const request = ++monthRequest;
+ cal.inert = true;
+ monthLabel.textContent=monthNames[shown.getMonth()]+' '+shown.getFullYear();
+ hint.textContent=doctor.value?'Зелёные даты содержат свободные часы. Нажмите на дату, чтобы увидеть время приёма.':'Сначала выберите врача — календарь покажет дни со свободным временем.';
+ let availability={};if(doctor.value)try{const r=await fetch(`/portal/availability/month?doctorId=${encodeURIComponent(doctor.value)}&year=${shown.getFullYear()}&month=${shown.getMonth()+1}`,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error();const days = await r.json();if(request !== monthRequest)return;days.forEach(x=>availability[x.date]=x.availableCount);}catch(e){if(request !== monthRequest)return;hint.textContent='Не удалось загрузить календарь. Обновите страницу.';}
+ const month = shown.getTime();
+ if (renderedMonth === null || renderedMonth === month) delete cal.dataset.slide;
+ else cal.dataset.slide = month > renderedMonth ? 'forward' : 'back';
+ renderedMonth = month;
+ cal.replaceChildren();
+ cal.inert = false;
+ const first=new Date(shown.getFullYear(),shown.getMonth(),1),offset=(first.getDay()+6)%7,start=new Date(first);start.setDate(first.getDate()-offset);
+ for(let i=0;i<42;i++){const day=new Date(start);day.setDate(start.getDate()+i);const key=iso(day),count=availability[key]||0,b=document.createElement('button');b.type='button';b.className='patient-day';b.textContent=day.getDate();if(day.getMonth()!==shown.getMonth())b.classList.add('outside');if(count){b.classList.add('has-free');b.dataset.count=count+' свободно';}if(key===selectedDate)b.classList.add('selected');if(day<today||!count)b.disabled=true;b.setAttribute('aria-label',`${key}: свободно ${count}`);b.setAttribute('aria-pressed',String(key===selectedDate));
+ b.addEventListener('click',()=>{
+ const previous=cal.querySelector('.selected');
+ previous?.classList.remove('selected');
+ previous?.setAttribute('aria-pressed','false');
+ b.classList.add('selected');
+ b.setAttribute('aria-pressed','true');
+ selectedDate=key;date.value=key;date.dispatchEvent(new Event('change',{bubbles:true}));});cal.appendChild(b);}
+ }
+ doctor.addEventListener('change',()=>{slotRequest++;updateDoctorPhoto();updatePrice();selectedDate='';date.value='';reset();status.textContent='Выберите свободную дату в календаре.';renderCalendar();});
+ date.addEventListener('change',loadSlots);
+ document.getElementById('patientCalendarPrev')?.addEventListener('click',()=>{const c=new Date(shown.getFullYear(),shown.getMonth()-1,1);shown=c;renderCalendar();});
+ document.getElementById('patientCalendarNext')?.addEventListener('click',()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);renderCalendar();});
+ updateDoctorPhoto();renderCalendar();
+ document.getElementById('bookingForm').addEventListener('submit',e=>{if(!hidden.value){e.preventDefault();status.textContent='Пожалуйста, выберите свободное время.';}});
+})();
+</script></body></html>

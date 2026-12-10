@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Команда врачей')}"></head>
+<body>
+<div sec:authorize="hasRole('PATIENT')"><div th:replace="~{fragments :: patientNavbar}"></div></div><div sec:authorize="!hasRole('PATIENT')"><div th:replace="~{fragments :: navbar}"></div></div>
+<main class="container pb-5">
+  <div th:if="${success}" class="alert alert-success" th:text="${success}"></div><div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+  <div class="team-toolbar"><div><h1 class="mb-0">Врачи клиники <span class="team-count" th:text="${#lists.size(doctors)}">0</span></h1></div><div class="d-flex gap-2 flex-wrap"><form class="team-search"><i class="bi bi-search"></i><input name="q" th:value="${q}" placeholder="Имя или специализация"><button type="submit" aria-label="Найти"><i class="bi bi-arrow-right"></i></button></form><a class="btn btn-primary" th:href="@{/admin/doctors/new}" sec:authorize="hasRole('ADMIN')"><i class="bi bi-plus-lg me-1"></i>Добавить врача</a></div></div>
+  <div class="doctor-grid">
+    <article class="doctor-card" th:each="d : ${doctors}">
+      <button class="doctor-photo-button" type="button" th:attr="data-photo=${d.photoUrl != null ? d.photoUrl : ''},data-name=${d.fullName},data-specialty=${d.specialization}" aria-label="Открыть фотографию врача">
+        <div class="doctor-photo" th:if="${d.photoUrl != null}"><img th:src="@{${d.photoUrl}}" th:alt="${d.fullName}" loading="lazy"><span class="photo-expand"><i class="bi bi-arrows-fullscreen"></i></span></div>
+        <div class="doctor-photo doctor-photo-empty" th:if="${d.photoUrl == null}"><i class="bi bi-person-fill"></i><span>Фото скоро появится</span></div>
+      </button>
+      <div class="doctor-card-body"><div class="doctor-specialty" th:text="${d.specialization}"></div><h3 th:text="${d.fullName}"></h3><div class="fw-semibold small mt-2" th:text="${d.visitPrice != null ? 'Приём: ' + #numbers.formatDecimal(d.visitPrice,1,2) + ' ₽' : 'Стоимость не установлена'}"></div><div class="doctor-contact" th:if="${d.phone != null and !d.phone.isBlank()}"><i class="bi bi-telephone"></i><span th:text="${d.phone}"></span></div><div class="doctor-contact" th:if="${d.email != null and !d.email.isBlank()}"><i class="bi bi-envelope"></i><span th:text="${d.email}"></span></div><div class="doctor-actions" sec:authorize="hasRole('ADMIN')"><a class="doctor-edit" th:href="@{/doctors/{id}/edit(id=${d.id})}">Редактировать профиль <i class="bi bi-arrow-up-right"></i></a><form method="post" th:action="@{/doctors/{id}/delete(id=${d.id})}" sec:authorize="hasRole('ADMIN')"><button class="doctor-delete" type="submit" onclick="return confirm('Удалить профиль врача?')" aria-label="Удалить врача"><i class="bi bi-trash3"></i></button></form></div></div>
+    </article>
+    <div class="team-empty" th:if="${#lists.isEmpty(doctors)}"><i class="bi bi-person-plus"></i><h3>Пока нет специалистов</h3><p>Добавьте первого врача, чтобы сформировать команду клиники.</p></div>
+  </div>
+</main>
+<div class="doctor-lightbox" id="doctorLightbox" aria-hidden="true"><button type="button" class="lightbox-close" aria-label="Закрыть"><i class="bi bi-x-lg"></i></button><div class="lightbox-content"><img id="lightboxImage" alt=""><div><span id="lightboxSpecialty"></span><h2 id="lightboxName"></h2></div></div></div>
+<div th:replace="~{fragments :: footer}"></div>
+<script>
+(()=>{const box=document.getElementById('doctorLightbox'),photo=document.getElementById('lightboxImage');document.querySelectorAll('.doctor-photo-button').forEach(b=>b.addEventListener('click',()=>{const src=b.dataset.photo;if(!src)return;photo.src=src;photo.alt=b.dataset.name;document.getElementById('lightboxName').textContent=b.dataset.name;document.getElementById('lightboxSpecialty').textContent=b.dataset.specialty;box.classList.add('is-open');box.setAttribute('aria-hidden','false');document.body.classList.add('lightbox-open')}));const close=()=>{box.classList.remove('is-open');box.setAttribute('aria-hidden','true');document.body.classList.remove('lightbox-open')};box.querySelector('.lightbox-close').addEventListener('click',close);box.addEventListener('click',e=>{if(e.target===box)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();
+</script>
+</body></html>

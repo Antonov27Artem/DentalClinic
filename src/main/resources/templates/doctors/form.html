@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Профиль врача')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="container pb-5" style="max-width:980px">
+  <div class="page-heading"><div><div class="eyebrow">Профиль специалиста</div><h1 th:text="${doctor.id == null ? 'Новый специалист' : 'Редактирование профиля'}"></h1><p class="text-muted small mt-2 mb-0">Профессиональный профиль врача и его портрет</p></div><a class="btn btn-outline-primary" th:href="@{/doctors}"><i class="bi bi-arrow-left me-1"></i>К команде</a></div>
+  <form method="post" enctype="multipart/form-data" th:action="@{/doctors}" th:object="${doctor}" class="doctor-editor glass-panel p-3 p-md-4">
+    <input type="hidden" th:field="*{id}">
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <div class="portrait-editor">
+          <div class="portrait-preview" id="portraitPreview">
+            <img id="portraitImage" th:if="${doctor.photoUrl != null}" th:src="@{${doctor.photoUrl}}" alt="Фотография врача">
+            <div class="portrait-placeholder" id="portraitPlaceholder" th:classappend="${doctor.photoUrl != null} ? ' d-none' : ''"><i class="bi bi-person-bounding-box"></i><span>Портрет специалиста</span><small>JPG или PNG · до 5 МБ</small></div>
+            <span class="portrait-shine"></span>
+          </div>
+          <div sec:authorize="hasRole('ADMIN')">
+          <label class="btn btn-primary w-100 mt-3" for="photoInput"><i class="bi bi-cloud-arrow-up me-2"></i>Загрузить фотографию</label>
+          <input class="visually-hidden" id="photoInput" name="photo" type="file" accept="image/jpeg,image/png">
+          <div class="d-flex justify-content-between align-items-center mt-2"><small class="text-muted" id="photoName">Фотография будет видна в карточке врача</small><button class="btn btn-sm btn-link text-danger" id="removePhoto" type="button" th:classappend="${doctor.photoUrl == null} ? ' d-none' : ''">Убрать</button></div>
+          <input type="hidden" name="removePhoto" id="removePhotoFlag" value="false">
+          <div class="small text-danger mt-2" th:if="${photoError}" th:text="${photoError}"></div>
+          <div class="small text-danger mt-2" th:if="${#fields.hasErrors('photoUrl')}" th:errors="*{photoUrl}"></div>
+          </div>
+          <p class="portrait-hint mt-3 mb-0" sec:authorize="!hasRole('ADMIN')"><i class="bi bi-lock me-1"></i>Фотографию профиля может менять только администратор.</p>
+          <p class="portrait-hint mt-3 mb-0" sec:authorize="hasRole('ADMIN')"><i class="bi bi-info-circle me-1"></i>Лучше использовать портрет на нейтральном фоне, где хорошо видно лицо врача.</p>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="eyebrow">Основная информация</div>
+        <div class="mb-3"><label class="form-label">ФИО врача *</label><input class="form-control form-control-lg" th:field="*{fullName}" placeholder="Например, Анна Сергеевна Иванова"><div class="text-danger small mt-1" th:errors="*{fullName}"></div></div>
+        <div class="mb-3"><label class="form-label">Специальность *</label><input class="form-control" th:field="*{specialization}" required maxlength="100" placeholder="Например, стоматолог-терапевт"><div class="form-text">Укажите специальность врача.</div><div class="text-danger small mt-1" th:errors="*{specialization}"></div></div><div class="col-md-6 mb-3"><label class="form-label">Стоимость приёма, ₽ *</label><input class="form-control" type="number" min="0" max="99999999.99" step="0.01" th:field="*{visitPrice}" required><div class="text-danger small" th:errors="*{visitPrice}"></div></div>
+        <div class="mb-3"><label class="form-label">Телефон</label><input class="form-control" th:field="*{phone}" placeholder="+7 (___) ___-__-__"></div>
+        <div class="mb-4"><label class="form-label">Электронная почта</label><input class="form-control" type="email" th:field="*{email}" placeholder="doctor@clinic.ru"><div class="text-danger small mt-1" th:errors="*{email}"></div></div>
+        <div class="profile-note"><i class="bi bi-stars"></i><div><strong>Профиль специалиста</strong><span>В дальнейшем здесь можно разместить образование, стаж, сертификаты, расписание, отзывы и кнопку записи к врачу.</span></div></div>
+        <div class="d-flex flex-wrap gap-2 mt-4"><button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-check2 me-2"></i>Сохранить профиль</button><a class="btn btn-outline-secondary btn-lg" th:href="@{/doctors}">Отмена</a></div>
+      </div>
+    </div>
+  </form>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+<script>
+(() => {
+ const input=document.getElementById('photoInput'), placeholder=document.getElementById('portraitPlaceholder'), remove=document.getElementById('removePhoto'), flag=document.getElementById('removePhotoFlag'), name=document.getElementById('photoName');
+ if(!input)return; input.addEventListener('change',()=>{const f=input.files?.[0];if(!f)return;if(!['image/jpeg','image/png'].includes(f.type)||f.size>5*1024*1024){alert('Выберите JPG или PNG размером до 5 МБ.');input.value='';return;}const url=URL.createObjectURL(f);let img=document.getElementById('portraitImage');if(!img){img=document.createElement('img');img.id='portraitImage';img.alt='Предпросмотр фотографии';document.getElementById('portraitPreview').prepend(img)}img.src=url;img.classList.remove('d-none');placeholder?.classList.add('d-none');remove.classList.remove('d-none');flag.value='false';name.textContent=f.name;});
+ remove?.addEventListener('click',()=>{input.value='';document.getElementById('portraitImage')?.remove();placeholder?.classList.remove('d-none');remove.classList.add('d-none');flag.value='true';name.textContent='Фотография будет удалена после сохранения';});
+})();
+</script>
+</body></html>

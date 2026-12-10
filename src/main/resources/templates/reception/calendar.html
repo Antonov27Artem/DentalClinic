@@ -1,0 +1,14 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="picker" class="reception-picker">
+  <div class="calendar-panel p-3">
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+      <button type="button" class="btn btn-sm calendar-month-arrow" data-month="-1" aria-label="Предыдущий месяц"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <strong class="text-capitalize" data-caption aria-live="polite"></strong>
+      <button type="button" class="btn btn-sm calendar-month-arrow" data-month="1" aria-label="Следующий месяц"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="patient-calendar-weekdays mb-2" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+    <div class="patient-calendar-days"></div>
+  </div>
+  <p class="small mt-3 mb-2" data-hint aria-live="polite"></p>
+  <div class="slot-grid"></div>
+  <input type="hidden" name="slotId">
+</div>

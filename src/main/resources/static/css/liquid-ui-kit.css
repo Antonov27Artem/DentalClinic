@@ -1,0 +1,822 @@
+
+/* Liquid Glass UI kit: final design layer for the whole system. */
+:root{
+  --lgk-bg:#f3f8fc;
+  --lgk-bg2:#ecf4fa;
+  --lgk-card:#ffffffcc;
+  --lgk-card-strong:#f7fbffff;
+  --lgk-ink:#183449;
+  --lgk-muted:#698493;
+  --lgk-line:rgba(255,255,255,.78);
+  --lgk-shadow:0 26px 70px rgba(34,72,98,.12),0 10px 24px rgba(34,72,98,.05);
+  --lgk-rim:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(128,173,201,.12), inset 1px 0 0 rgba(255,255,255,.75);
+  --lgk-primary-start:#7fd7e2;
+  --lgk-primary-mid:#6dbbe8;
+  --lgk-primary-end:#70aee0;
+  --lgk-accent:#8ed9cb;
+  --lgk-focus:#79a9cb;
+  --lgk-glow:0 0 0 1px rgba(255,255,255,.52), 0 10px 28px rgba(111,170,205,.22), inset 0 1px 0 rgba(255,255,255,.86);
+}
+
+html,body{overflow-x:hidden;}
+body:not(.login-page){
+  position:relative;
+  color:var(--lgk-ink);
+  background:
+    radial-gradient(circle at 15% 18%, rgba(140,226,230,.52), transparent 17%),
+    radial-gradient(circle at 84% 22%, rgba(168,208,255,.42), transparent 20%),
+    radial-gradient(circle at 22% 88%, rgba(176,241,220,.36), transparent 20%),
+    linear-gradient(135deg, var(--lgk-bg), var(--lgk-bg2) 50%, #f6fbff 100%) !important;
+  background-attachment:fixed !important;
+}
+body:not(.login-page)::before,
+body:not(.login-page)::after{
+  content:"";position:fixed;pointer-events:none;z-index:-1;
+}
+body:not(.login-page)::before{
+  inset:0;
+  background:
+    linear-gradient(110deg, rgba(255,255,255,.48) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,.2) 48%, rgba(255,255,255,0) 65%),
+    url('../images/prism-ribbons.svg') center/cover no-repeat !important;
+  opacity:.18;
+  filter:saturate(.75) hue-rotate(-15deg);
+  animation:workspace-ribbon-drift 28s ease-in-out infinite alternate;
+}
+body:not(.login-page)::after{
+  width:min(74vw,980px);height:min(74vw,980px);right:-16vw;top:-20vh;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.78), rgba(255,255,255,.14) 38%, rgba(255,255,255,0) 62%),
+    radial-gradient(circle at 35% 35%, rgba(142,226,236,.3), transparent 45%),
+    radial-gradient(circle at 66% 70%, rgba(164,199,255,.24), transparent 36%);
+  filter:blur(8px);
+  opacity:.72;
+  animation:workspace-orb-drift 24s ease-in-out infinite;
+}
+main.container{position:relative;z-index:1;}
+main.container::before{
+  content:"";position:absolute;left:0;right:0;top:68px;height:min(560px,56vh);z-index:-1;
+  border:1px solid rgba(255,255,255,.62);
+  border-radius:36px;
+  background:linear-gradient(160deg, rgba(255,255,255,.38), rgba(255,255,255,.06) 34%, rgba(255,255,255,.18) 66%, rgba(255,255,255,.08));
+  box-shadow:var(--lgk-shadow), inset 0 1px 0 rgba(255,255,255,.75);
+  backdrop-filter:blur(10px) saturate(120%);
+  -webkit-backdrop-filter:blur(10px) saturate(120%);
+}
+
+/* Login motion and ambient background */
+.login-page{position:relative;overflow-x:hidden;isolation:isolate;}
+.login-page::before,
+.login-page::after{content:"";position:fixed;pointer-events:none;z-index:-2;}
+.login-page::before{
+  inset:-6%;width:auto;height:auto;border:0;border-radius:0;box-shadow:none;
+  background:
+    radial-gradient(circle at 20% 18%, rgba(125,206,255,.24), transparent 14%),
+    radial-gradient(circle at 78% 22%, rgba(206,160,255,.18), transparent 17%),
+    radial-gradient(circle at 62% 80%, rgba(116,239,220,.18), transparent 18%),
+    url('../images/prism-ribbons.svg') center/cover no-repeat !important;
+  opacity:.58;
+  filter:saturate(1.08) contrast(1.03);
+  animation:login-ribbon-drift 28s ease-in-out infinite alternate;
+}
+.login-page::after{
+  width:min(56vw,760px);height:min(56vw,760px);inset:auto auto -12vh -12vw;border:0;box-shadow:none;
+  background:url('../images/prism-sphere.svg') center/contain no-repeat !important;
+  opacity:.24;
+  filter:blur(.2px) saturate(1.08);
+  animation:login-object-float 16s ease-in-out infinite;
+}
+.auth-intro,.login-card{position:relative;z-index:1;}
+.auth-intro::before{
+  content:"";position:absolute;right:-16vw;top:-8vh;width:min(42vw,520px);height:min(42vw,520px);
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.4), rgba(255,255,255,.03) 35%, rgba(255,255,255,0) 62%);
+  filter:blur(4px);opacity:.6;animation:login-soft-glow 14s ease-in-out infinite;
+}
+.login-card::before,
+.login-card::after{content:"";position:absolute;pointer-events:none;}
+.login-card::before{
+  inset:10px;border-radius:24px;
+  background:linear-gradient(120deg, rgba(255,255,255,.22), rgba(255,255,255,0) 28%, rgba(255,255,255,.08) 52%, rgba(255,255,255,0) 72%);
+  opacity:.8;
+}
+.login-card::after{
+  width:54%;height:34%;left:23%;top:26%;border-radius:999px;
+  background:radial-gradient(circle, rgba(255,255,255,.2), rgba(255,255,255,.04) 42%, rgba(255,255,255,0) 70%);
+  filter:blur(26px);opacity:.85;animation:login-haze 10s ease-in-out infinite;
+}
+
+/* Global glass controls */
+.card,.glass-panel,.table-wrap,.hero-panel,.login-card,.doctor-card,.portrait-editor,.notification-menu .notification-panel,.clinic-header,.clinic-footer,.alert,
+.modal-content, details[open] summary + form{
+  border:1px solid var(--lgk-line) !important;
+  box-shadow:var(--lgk-shadow), var(--lgk-rim) !important;
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+}
+.card,.glass-panel,.table-wrap,.doctor-card,.portrait-editor,.notification-menu .notification-panel,.modal-content{
+  background:linear-gradient(160deg, rgba(255,255,255,.9), rgba(243,250,255,.74) 42%, rgba(232,246,253,.7) 100%) !important;
+}
+.alert{
+  background:linear-gradient(160deg, rgba(255,255,255,.86), rgba(240,248,252,.82)) !important;
+  border-radius:20px !important;
+}
+.alert-info{color:#27516b !important;}
+.alert-success{color:#20584d !important;}
+.alert-danger{color:#7c4053 !important;}
+.alert-warning{color:#6e591b !important;}
+
+/* Header, nav and footer */
+.clinic-header{background:linear-gradient(112deg, rgba(255,255,255,.82), rgba(234,246,251,.6) 50%, rgba(246,251,255,.76)) !important; border-radius:30px !important; margin:16px auto 28px; max-width:1288px;}
+.clinic-header::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg, rgba(255,255,255,.22), transparent 30%, rgba(255,255,255,.1) 56%, transparent 74%);
+}
+.clinic-footer{background:linear-gradient(160deg, rgba(255,255,255,.82), rgba(236,246,252,.7)) !important; border-radius:26px !important;}
+.clinic-links .nav-link,
+.clinic-logout,
+.notification-toggle,
+.clinic-menu-toggle,
+.clinic-phone,
+.badge-soft,
+.summary-chip{
+  position:relative;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.76) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.86), rgba(228,241,249,.74)) !important;
+  box-shadow:var(--lgk-glow), inset 0 -8px 18px rgba(86,133,168,.08) !important;
+}
+.clinic-phone{padding:11px 16px;text-decoration:none !important;}
+.notification-toggle,.clinic-logout,.clinic-menu-toggle{min-height:46px;padding:10px 14px !important;}
+.clinic-links .nav-link{
+  color:#21445c !important;
+  padding:11px 16px !important;
+  transition:transform .24s ease, box-shadow .24s ease, filter .24s ease;
+}
+.clinic-links .nav-link:hover,
+.clinic-phone:hover,
+.notification-toggle:hover,
+.clinic-logout:hover,
+.clinic-menu-toggle:hover{transform:translateY(-1px);filter:brightness(1.02);box-shadow:0 14px 30px rgba(72,122,156,.16), inset 0 1px 0 rgba(255,255,255,.92) !important;}
+.clinic-links .nav-link.active,
+.clinic-links .nav-book,
+.badge-soft{
+  color:#17364b !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,0) 45%),
+    linear-gradient(135deg, rgba(127,215,226,.92), rgba(118,188,228,.84) 50%, rgba(147,221,204,.84) 100%) !important;
+  box-shadow:0 14px 32px rgba(98,163,201,.22), inset 0 1px 0 rgba(255,255,255,.92), inset 0 -10px 16px rgba(50,117,158,.14) !important;
+}
+.nav-book{font-weight:700 !important;}
+.notification-menu .notification-panel{min-width:min(420px,calc(100vw - 30px));padding:12px;border-radius:24px !important;}
+.notification-item{border-radius:18px !important;}
+.notification-count{box-shadow:0 0 0 4px rgba(255,255,255,.88);}
+
+/* Hero and dashboard area */
+.hero-panel,.prism-hero{
+  position:relative;overflow:hidden;
+  border-radius:34px !important;
+  background:linear-gradient(135deg, rgba(235,246,251,.86), rgba(230,242,248,.62) 42%, rgba(239,251,247,.76) 100%) !important;
+}
+.prism-hero::before{
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255,255,255,.58), transparent 22%),
+    linear-gradient(120deg, rgba(255,255,255,.2), transparent 22%, rgba(255,255,255,.06) 46%, transparent 64%),
+    url('../images/prism-ribbons.svg') center/cover no-repeat !important;
+  opacity:.13 !important;
+  animation:workspace-ribbon-drift 26s ease-in-out infinite alternate;
+}
+.prism-hero::after{
+  opacity:.58 !important;
+  filter:saturate(.72) hue-rotate(-22deg);
+}
+.hero-kicker{
+  border-radius:999px;padding:10px 18px !important;display:inline-flex;align-items:center;gap:8px;
+  color:#2b5a72 !important;background:linear-gradient(180deg, rgba(255,255,255,.88), rgba(235,246,251,.74)) !important;
+  border:1px solid rgba(255,255,255,.86);box-shadow:var(--lgk-glow);
+}
+.hero-title,.hero-panel h1,.hero-panel h2{color:#173347 !important;letter-spacing:-.045em;}
+.hero-copy{color:#567083 !important;max-width:760px;}
+.hero-symbol{
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.68), transparent 30%),
+    linear-gradient(135deg, rgba(255,255,255,.82), rgba(231,244,252,.54) 38%, rgba(160,223,214,.38) 100%) !important;
+  border:1px solid rgba(255,255,255,.84) !important;
+  box-shadow:0 25px 55px rgba(62,121,150,.16), inset 0 1px 0 rgba(255,255,255,.88), inset 0 -12px 20px rgba(123,185,214,.12) !important;
+}
+
+.dashboard-stats .stat-card,
+.card.stat-card{
+  position:relative;overflow:hidden;border-radius:28px !important;
+  background:linear-gradient(150deg, rgba(255,255,255,.96), rgba(240,248,252,.84) 45%, rgba(229,244,251,.8)) !important;
+}
+.dashboard-stats .stat-card::before,
+.card.stat-card::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg, rgba(255,255,255,.2), transparent 32%, rgba(255,255,255,.08) 58%, transparent 76%);}
+.dashboard-stats .stat-card::after,
+.card.stat-card::after{
+  content:"";position:absolute;right:-30px;top:-26px;width:132px;height:132px;border-radius:38px;
+  background:radial-gradient(circle at 26% 24%, rgba(255,255,255,.82), rgba(255,255,255,.12) 36%, rgba(255,255,255,0) 62%), linear-gradient(135deg, rgba(127,215,226,.22), rgba(110,188,232,.18) 48%, rgba(146,221,204,.18));
+  transform:rotate(16deg);
+}
+.stat-icon,.quick-icon{
+  border-radius:24px !important;
+  background:linear-gradient(135deg, rgba(255,255,255,.92), rgba(229,242,250,.74) 50%, rgba(194,239,228,.58) 100%) !important;
+  border:1px solid rgba(255,255,255,.82) !important;
+  box-shadow:0 14px 30px rgba(76,127,156,.12), inset 0 1px 0 rgba(255,255,255,.92) !important;
+  color:#1e6b87 !important;
+}
+.stat-label,.small-note,.text-muted, .table, .form-label{color:#5f7989 !important;}
+.stat-number{color:#17364c !important;}
+
+.quick-card{
+  border-radius:28px !important;position:relative;overflow:hidden;
+  background:linear-gradient(160deg, rgba(255,255,255,.92), rgba(240,248,252,.78) 42%, rgba(229,244,251,.72) 100%) !important;
+}
+.quick-card::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg, rgba(255,255,255,.12), transparent 32%, rgba(255,255,255,.08) 55%, transparent 70%);}
+.quick-card:hover{transform:translateY(-4px) !important;box-shadow:0 22px 42px rgba(68,116,142,.16), inset 0 1px 0 rgba(255,255,255,.88) !important;}
+
+/* UI kit buttons and forms */
+.btn{
+  position:relative;overflow:hidden;border-radius:999px !important;font-weight:600 !important;letter-spacing:.01em;
+  min-height:44px;
+}
+.btn::before{
+  content:"";position:absolute;left:12px;right:12px;top:6px;height:42%;border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.52), rgba(255,255,255,0));opacity:.8;
+}
+.btn-primary,.btn-outline-primary,.btn-outline-secondary,.btn-outline-danger,.btn-secondary{
+  border:1px solid rgba(255,255,255,.82) !important;
+  box-shadow:var(--lgk-glow), inset 0 -10px 16px rgba(71,130,165,.08) !important;
+}
+.btn-primary{
+  color:#16374a !important;
+  background:linear-gradient(135deg, var(--lgk-primary-start), var(--lgk-primary-mid) 58%, var(--lgk-accent) 100%) !important;
+}
+.btn-primary:hover,.btn-primary:focus{transform:translateY(-1px);filter:brightness(1.03) saturate(1.04);}
+.btn-outline-primary{
+  color:#21455d !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.88), rgba(231,245,252,.76)) !important;
+}
+.btn-outline-secondary{
+  color:#4a6271 !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.88), rgba(241,246,250,.76)) !important;
+}
+.btn-outline-danger{
+  color:#7c4457 !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,239,244,.78)) !important;
+}
+.btn-sm{min-height:36px;padding-inline:14px !important;}
+.btn-link{box-shadow:none !important;}
+
+.form-control,.form-select,.input-group-text,details summary,.calendar-day,.selected-service-price{
+  border:1px solid rgba(255,255,255,.82) !important;
+  border-radius:18px !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(244,250,255,.8)) !important;
+  box-shadow:var(--lgk-glow), inset 0 -8px 14px rgba(121,174,201,.06) !important;
+  color:#17364b !important;
+}
+.input-group-text{padding-inline:14px !important;}
+.form-control,.form-select{min-height:48px !important;}
+.form-control:focus,.form-select:focus,input[list]:focus{
+  border-color:rgba(121,169,203,.9) !important;
+  box-shadow:0 0 0 4px rgba(121,169,203,.14), var(--lgk-glow) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(242,249,255,.9)) !important;
+}
+.form-control::placeholder{color:#7891a0 !important;}
+.password-visibility{
+  border:1px solid rgba(255,255,255,.82) !important;
+  border-left:0 !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(244,250,255,.8)) !important;
+  color:#35586f !important;
+  box-shadow:var(--lgk-glow) !important;
+}
+
+/* Tables */
+.table-wrap{padding:8px 12px 12px;border-radius:30px !important;overflow:hidden;}
+.table{margin-bottom:0 !important;}
+.table thead th{
+  font-size:.69rem;text-transform:uppercase;letter-spacing:.12em;
+  color:#618093 !important;border-bottom-color:rgba(160,191,210,.22) !important;
+}
+.table tbody tr{transition:background .2s ease, transform .2s ease;}
+.table tbody tr:hover{background:rgba(255,255,255,.46);}
+.table td,.table th{vertical-align:middle;border-color:rgba(170,198,214,.18) !important;}
+.table-striped>tbody>tr:nth-of-type(odd)>*{background-color:rgba(255,255,255,.18) !important;}
+
+/* Detail cards and widgets */
+.page-heading,.section-heading{position:relative;z-index:1;}
+.page-heading h1,.section-heading h2{color:#18364a;letter-spacing:-.04em;}
+.page-heading p,.section-heading p{color:#667e8d !important;}
+.doctor-mini-card,.doctor-card,.doctor-editor{border-radius:28px !important;}
+.doctor-mini-card img{box-shadow:0 12px 26px rgba(50,94,118,.12);}
+.calendar-day.is-selected{
+  background:linear-gradient(135deg, var(--lgk-primary-start), var(--lgk-primary-mid) 55%, var(--lgk-accent)) !important;
+  color:#17364a !important;border-color:rgba(255,255,255,.82) !important;
+}
+.calendar-day.has-schedule:not(.is-selected)::after{background:#57b5bf !important;}
+
+/* Compact helpers */
+.dropdown-menu{border-radius:24px !important;}
+hr{border-color:rgba(175,201,214,.28) !important;}
+.pagination .page-link{border-radius:16px !important; margin-inline:3px; border-color:rgba(255,255,255,.8) !important; background:linear-gradient(180deg, rgba(255,255,255,.92), rgba(242,249,255,.82)) !important; box-shadow:var(--lgk-glow);}
+.pagination .active>.page-link{background:linear-gradient(135deg, var(--lgk-primary-start), var(--lgk-primary-mid), var(--lgk-accent)) !important;color:#17364a !important;}
+
+/* Responsive tuning */
+@media (max-width:991px){
+  main.container::before{top:42px;height:460px;border-radius:28px;}
+  body:not(.login-page)::after{right:-24vw;top:-12vh;opacity:.58;}
+}
+@media (max-width:767px){
+  .clinic-header{margin-top:10px;border-radius:24px !important;}
+  main.container::before{left:8px;right:8px;top:54px;height:420px;border-radius:24px;}
+  .notification-menu .notification-panel{min-width:min(360px,calc(100vw - 20px));}
+  .hero-panel,.prism-hero,.table-wrap,.card,.glass-panel{border-radius:24px !important;}
+  .dashboard-stats .stat-card::after,.card.stat-card::after{width:96px;height:96px;right:-18px;top:-16px;border-radius:28px;}
+}
+/* Motion */
+@keyframes workspace-ribbon-drift{
+  0%{transform:translate3d(-1.5%, -1.5%, 0) scale(1.02);}
+  50%{transform:translate3d(1.25%, 1%, 0) scale(1.05);}
+  100%{transform:translate3d(-1%, 1.8%, 0) scale(1.03);}
+}
+@keyframes workspace-orb-drift{
+  0%,100%{transform:translate3d(0,0,0) scale(1);}
+  50%{transform:translate3d(-18px, 22px, 0) scale(1.04);}
+}
+@keyframes login-ribbon-drift{
+  0%{transform:translate3d(-4%, -2%, 0) scale(1.08);}
+  50%{transform:translate3d(0, 0, 0) scale(1.12);}
+  100%{transform:translate3d(4%, 2%, 0) scale(1.10);}
+}
+@keyframes login-object-float{
+  0%,100%{transform:translate3d(0,0,0) rotate(-6deg);}
+  50%{transform:translate3d(22px,-16px,0) rotate(5deg);}
+}
+@keyframes login-soft-glow{
+  0%,100%{transform:translate3d(0,0,0) scale(1); opacity:.54;}
+  50%{transform:translate3d(-12px,18px,0) scale(1.08); opacity:.82;}
+}
+@keyframes login-haze{
+  0%,100%{transform:translate3d(-10px,-4px,0) scale(1);}
+  50%{transform:translate3d(18px,10px,0) scale(1.08);}
+}
+
+
+/* --- Contrast and composition corrections: final polishing pass --- */
+:root{
+  --lgk-ink:#12293a;
+  --lgk-muted:#4f6675;
+}
+
+/* 1) Remove the extra floating background panel behind page content */
+main.container::before{display:none !important;content:none !important;}
+
+/* 2) Apply the login background idea to all pages in a restrained way */
+body:not(.login-page){
+  color:var(--lgk-ink) !important;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(135,214,255,.16), transparent 16%),
+    radial-gradient(circle at 84% 22%, rgba(195,210,255,.13), transparent 18%),
+    radial-gradient(circle at 20% 84%, rgba(165,232,218,.12), transparent 17%),
+    linear-gradient(135deg, #edf5fb 0%, #eff6fb 48%, #f7fbff 100%) !important;
+}
+body:not(.login-page)::before{
+  background:
+    linear-gradient(110deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 34%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 65%),
+    url('../images/prism-ribbons.svg') center/cover no-repeat !important;
+  opacity:.10 !important;
+  filter:saturate(.58) hue-rotate(-18deg) brightness(1.03);
+  animation:workspace-ribbon-drift 18s linear infinite alternate !important;
+}
+body:not(.login-page)::after{
+  opacity:.36 !important;
+  width:min(64vw,820px);height:min(64vw,820px);
+  filter:blur(14px);
+  animation:workspace-orb-drift 32s ease-in-out infinite !important;
+}
+
+/* 3) Stronger contrast across the whole website */
+body, p, li, dd, dt, td, th, label, .table, .small-note, .text-muted, .page-heading p, .section-heading p, .hero-copy{
+  color:var(--lgk-muted) !important;
+}
+h1,h2,h3,h4,h5,h6,.hero-title,.page-heading h1,.section-heading h2,.stat-number,.clinic-brand-name,.doctor-card h3,.h3,.h4,.h5{
+  color:var(--lgk-ink) !important;
+}
+strong,b,.fw-semibold,.fw-bold,.btn,.table td,.table th,.clinic-links .nav-link,.clinic-phone,.badge-soft,.hero-kicker,.notification-header strong{
+  color:var(--lgk-ink) !important;
+}
+.table thead th{color:#4c6677 !important;}
+.table tbody td{color:#294152 !important;}
+.form-label,.eyebrow{color:#476274 !important;}
+.form-text{color:#455e70 !important;}
+.alert-info,.alert-success,.alert-danger,.alert-warning{font-weight:500;}
+
+/* 4) Decorative panel logos removed: logo stays in the top left brand/menu only */
+.hero-symbol,
+.login-logo{display:none !important;}
+.prism-hero .col-lg-4.d-flex,
+.prism-hero .col-lg-4.d-flex.justify-content-lg-end,
+.hero-panel .col-lg-4.d-flex{display:none !important;}
+
+/* Rebalance hero without the right logo block */
+.hero-panel .col-lg-8,
+.prism-hero .col-lg-8{flex:0 0 100%;max-width:100%;}
+.hero-copy{max-width:720px !important;}
+
+/* 5) Better contrast and readability on the login page */
+.login-page::before{
+  opacity:.68 !important;
+  animation:login-ribbon-drift 14s linear infinite alternate !important;
+}
+.login-page::after{
+  opacity:.28 !important;
+  animation:login-object-float 24s ease-in-out infinite !important;
+}
+.auth-intro::before{animation:login-soft-glow 18s ease-in-out infinite !important;}
+.login-card::after{animation:login-haze 18s ease-in-out infinite !important;}
+.login-page .auth-intro h2,
+.login-page .auth-intro .auth-brand,
+.login-page .login-card h1{color:#fbfdff !important;}
+.login-page .auth-intro p,
+.login-page .login-card .login-subtitle,
+.login-page .login-card .small-note,
+.login-page .login-card .form-label,
+.login-page .login-card .form-text,
+.login-page .login-card .text-muted{color:#e0e9f3 !important;}
+.login-page .login-card{
+  background:linear-gradient(145deg, rgba(38,57,89,.82), rgba(13,23,42,.76) 48%, rgba(33,48,77,.78)) !important;
+}
+.login-page .login-card .form-control,
+.login-page .login-card .form-select,
+.login-page .login-card .input-group-text,
+.login-page .login-card .password-visibility{
+  color:#f7fbff !important;
+  background:linear-gradient(180deg, rgba(18,34,62,.62), rgba(22,45,79,.55)) !important;
+  border-color:rgba(185,214,244,.48) !important;
+}
+.login-page .login-card .form-control::placeholder{color:#c1d3e3 !important;}
+.login-page .login-card .btn-primary{
+  color:#173144 !important;
+  background:linear-gradient(135deg, #fcffff, #d9ebfb 58%, #cde7ff 100%) !important;
+}
+
+/* 6) Panels and components: more readable, less washed-out */
+.card,.glass-panel,.table-wrap,.doctor-card,.portrait-editor,.notification-menu .notification-panel,.modal-content,.alert{
+  background:linear-gradient(165deg, rgba(255,255,255,.95), rgba(245,250,255,.88) 42%, rgba(237,247,252,.82) 100%) !important;
+}
+.hero-panel,.prism-hero{
+  background:linear-gradient(145deg, rgba(252,254,255,.92), rgba(242,249,253,.84) 40%, rgba(238,248,252,.82) 100%) !important;
+}
+.prism-hero::before{
+  opacity:.08 !important;
+  animation:workspace-ribbon-drift 44s ease-in-out infinite alternate !important;
+}
+.quick-card,.dashboard-stats .stat-card,.card.stat-card{
+  background:linear-gradient(160deg, rgba(255,255,255,.96), rgba(245,250,254,.9) 42%, rgba(236,247,252,.84) 100%) !important;
+}
+
+/* 7) Text should sit correctly on panels and controls */
+.quick-card,
+.card,
+.glass-panel,
+.table-wrap,
+.doctor-card,
+.notification-panel,
+.alert{
+  overflow:visible;
+}
+.btn,
+.clinic-links .nav-link,
+.badge-soft,
+.clinic-phone,
+.notification-toggle,
+.clinic-logout,
+.clinic-menu-toggle,
+.summary-chip,
+.hero-kicker{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center;
+  line-height:1.2 !important;
+  text-align:center;
+  white-space:nowrap;
+}
+.btn{padding-inline:18px !important;}
+.btn-sm{padding-inline:13px !important;}
+.table td .btn,
+.table td .btn-sm,
+.table td .badge-soft{vertical-align:middle;}
+.table td form{display:inline-block;vertical-align:middle;margin:0;}
+.quick-card strong,
+.quick-card small,
+.stat-card .stat-label,
+.stat-card .small-note,
+.doctor-mini-card h3,
+.doctor-mini-card .small,
+.notification-item,
+.notification-item *{
+  overflow-wrap:anywhere;
+}
+
+/* Action area in schedule tables */
+details{display:block;min-width:0;}
+details summary{
+  list-style:none;
+  width:100%;
+  min-height:38px;
+  padding:8px 14px;
+  display:inline-flex;
+  align-items:center;
+  line-height:1.2;
+  color:#243d50 !important;
+  cursor:pointer;
+}
+details summary::-webkit-details-marker{display:none;}
+details[open] summary{margin-bottom:10px;}
+details[open] summary + form{
+  padding:10px;
+  border-radius:18px;
+  background:linear-gradient(160deg, rgba(255,255,255,.86), rgba(243,250,255,.82)) !important;
+}
+
+/* Table action buttons - especially delete icon buttons */
+.btn-outline-danger,
+button.btn-outline-danger,
+.doctor-delete{
+  min-width:38px;
+}
+.table .btn-outline-danger,
+.table .doctor-delete{
+  border-radius:999px !important;
+}
+.table .btn-outline-danger i,
+.table .doctor-delete i{font-size:1rem;}
+
+/* Navbar pills and footer readability */
+.clinic-links .nav-link{font-weight:650 !important;}
+.clinic-footer, .clinic-footer *, .clinic-brand-caption{color:#4f6675 !important;}
+.clinic-brand-name{color:#173347 !important;}
+.clinic-brand-name span,.auth-brand span{color:#2f7f99 !important;}
+
+/* Inputs, table cells and content alignment */
+.input-group > .form-control,
+.input-group > .form-select,
+.input-group > .input-group-text,
+.input-group > .password-visibility{min-height:50px;}
+.table td,.table th{padding-top:.9rem !important;padding-bottom:.9rem !important;}
+.page-heading,.section-heading{gap:14px;}
+
+/* Slightly calmer chips and pills */
+.badge-soft,
+.clinic-links .nav-link.active,
+.clinic-links .nav-book{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,0) 45%),
+    linear-gradient(135deg, rgba(137,217,225,.86), rgba(120,192,228,.74) 52%, rgba(155,221,207,.72) 100%) !important;
+}
+
+@media (max-width:991px){
+  .hero-panel .col-lg-8,
+  .prism-hero .col-lg-8{max-width:100%;flex-basis:100%;}
+}
+@media (max-width:767px){
+  .btn,
+  .clinic-links .nav-link,
+  .badge-soft,
+  .clinic-phone{white-space:normal;}
+  .clinic-links .nav-link{min-height:44px;}
+}
+
+body:not(.login-page){isolation:isolate;}
+.card.stat-card{isolation:isolate;overflow:hidden;}
+.card.stat-card::before,.card.stat-card::after{z-index:-1;pointer-events:none;}
+.stat-card .stat-label,.stat-card .small-note,
+.prism-hero .hero-copy{color:#40596b !important;}
+.stat-card .stat-number,.prism-hero .hero-kicker{color:#142e42 !important;}
+.stat-card .stat-link,.stat-card .stat-icon{color:#21566e !important;}
+.stat-card .stat-link:hover{text-decoration:underline;}
+.login-page .auth-brand span{color:#a6e3ff !important;}
+
+@media (prefers-reduced-motion:no-preference){
+  [data-slide] > button{animation:calendar-arrive 220ms ease-out both;}
+  [data-slide="forward"]{--calendar-offset:14px;}
+  [data-slide="back"]{--calendar-offset:-14px;}
+  .doctor-schedule-section:not([hidden]),#noSlotsForDate:not([hidden]),#slotGrid .time-tile{
+    animation:calendar-arrive 180ms ease-out both;
+  }
+}
+@keyframes calendar-arrive{
+  from{opacity:.55;transform:translateX(var(--calendar-offset,0));}
+  to{opacity:1;transform:translateX(0);}
+}
+@media (prefers-reduced-motion: reduce){
+  body:not(.login-page)::before, body:not(.login-page)::after,
+  .login-page::before,.login-page::after,.auth-intro::before,.login-card::after,
+  .prism-hero::before,.prism-hero::after{animation:none !important;}
+}
+
+
+/* Only the sign-in screen has ambient motion. Other auth screens share its glass theme. */
+body:not(.animated-login),
+body:not(.animated-login)::before,
+body:not(.animated-login)::after,
+body:not(.animated-login) :is(.prism-hero, .auth-intro, .login-card)::before,
+body:not(.animated-login) :is(.prism-hero, .auth-intro, .login-card)::after {
+  animation: none !important;
+}
+
+
+.patient-calendar-weekdays,.patient-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.patient-calendar-weekdays span{text-align:center;font-size:.8rem;color:var(--bs-secondary-color);font-weight:600}
+.patient-day{min-height:54px;border:1px solid var(--bs-border-color);border-radius:11px;background:var(--bs-body-bg);color:var(--bs-body-color);position:relative;font-weight:600}
+.patient-day.has-free{border-color:var(--bs-success);background:var(--bs-success-bg-subtle)}
+.patient-day.has-free:after{content:attr(data-count);display:block;font-size:.65rem;color:var(--bs-success);font-weight:700}
+.patient-day.selected{background:var(--bs-primary);color:white;border-color:var(--bs-primary)}
+.patient-day.selected:after{color:white}.patient-day:disabled{opacity:.28;cursor:not-allowed}
+.patient-day.outside{opacity:.25}
+@media(max-width:480px){.patient-calendar-days{gap:4px}.patient-day{min-height:46px;font-size:.88rem}}
+
+/* Frosted shells share an ice-blue rim and a warm reflection at the lower edge. */
+body:not(.login-page) :is(.card, .glass-panel, .table-wrap, .doctor-card, .hero-panel) {
+  border: 1px solid transparent !important;
+  background:
+    radial-gradient(ellipse at 92% 0%, #cbd9ef88, transparent 38%),
+    linear-gradient(155deg, #fcfdfffa, #edf4faeb 62%, #e1edf6f5) padding-box,
+    linear-gradient(145deg, #fff, #b4c7df 48%, #f6dbcc 78%, #fff) border-box !important;
+  box-shadow: inset 0 1px 1px white, inset 0 -2px 3px #7896ae30,
+    0 2px 5px #20365026, 0 9px 18px -7px #25426355,
+    0 24px 42px -18px #213a5f80 !important;
+}
+
+body .calendar-panel {
+  background: radial-gradient(ellipse at top right, #50718177, transparent 53%),
+    linear-gradient(145deg, #1d3043, #344d61 75%, #415b6a);
+  border: 1px solid #6d849a !important;
+  border-radius: 22px !important;
+  box-shadow: inset 0 1px 1px #e8f7ff99, inset 0 -2px 2px #a4d5e255, 0 3px 7px #172e4633,
+    0 14px 26px -9px #20364780;
+}
+.calendar-panel :is(strong, .text-muted, .calendar-weekdays span, .patient-calendar-weekdays span) {
+  color: #edf6ff !important;
+}
+.calendar-panel :is(.calendar-day, .patient-day) {
+  border: 1px solid #c1d9e15e !important;
+  border-radius: 13px !important;
+  background: linear-gradient(155deg, #ffffff22, #c0dafa0a 62%, #c3ecff19) !important;
+  color: #fcfdff !important;
+  box-shadow: inset 0 1px 0 #ffffff35, 0 2px 4px #0e233222 !important;
+  transition: translate 160ms ease-out, box-shadow 160ms ease-out !important;
+}
+.calendar-panel .patient-day.has-free::after {color: #c4f9e1;}
+.calendar-panel .calendar-day.has-schedule:not(.is-selected)::after {background: #9ce8c9 !important;}
+.calendar-panel .calendar-day.is-today {outline: 2px solid #a9def9; outline-offset: 0;}
+.calendar-panel :is(.calendar-day, .patient-day):disabled {
+  color: #b6c8d6 !important;
+  opacity: .8;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.calendar-panel .calendar-day.is-outside:not(:disabled) {opacity: .8;}
+.calendar-panel :is(.calendar-day.is-selected, .patient-day.selected) {
+  background: linear-gradient(150deg, #e0f5ff, #94c9e6) !important;
+  border-color: #e5f7ff !important;
+  color: #102c42 !important;
+  opacity: 1;
+}
+.calendar-panel .patient-day.selected::after {color: #18415a;}
+.calendar-panel .text-primary {color: #bce6ff !important;}
+.calendar-panel .text-success {color: #9ce8c9 !important;}
+.calendar-panel button:focus-visible {outline: 3px solid #ffe3a2; outline-offset: 2px;}
+@media (hover: hover) and (pointer: fine) {
+  .calendar-panel :is(.calendar-day, .patient-day):enabled:hover {
+    box-shadow: inset 0 1px 1px #ffffff80, 0 0 0 1px #c4eeff, 0 5px 10px #09203760 !important;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .calendar-panel :is(.calendar-day, .patient-day):enabled:hover {translate: 0 -2px;}
+  .calendar-panel :is(.calendar-day, .patient-day):enabled:active {translate: 0 0;}
+}
+@media (max-width: 575px) {
+  .calendar-panel :is(.calendar-day, .patient-day) {border-radius: 10px !important; padding-inline: 1px;}
+  .calendar-panel .patient-day.has-free::after {font-size: .56rem; overflow-wrap: anywhere;}
+}
+.calendar-panel .patient-day.has-free:not(.selected) {
+  border-color: #9bd6c2 !important;
+  background: linear-gradient(150deg, #446d6a, #2b514f) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .calendar-panel :is(.calendar-day, .patient-day) {translate: none !important; transition: none !important;}
+}
+#visibleSlotCount[hidden] {display: none !important;}
+
+:root {
+  --panel-radius: clamp(20px, 2.4vw, 32px);
+  --inner-panel-radius: clamp(14px, 1.6vw, 22px);
+}
+
+body :is(.card, .glass-panel, .hero-panel, .table-wrap, .doctor-card, .clinic-header,
+         .clinic-footer, .portrait-editor, .team-empty, .modal-content, .lightbox-content),
+.login-page .login-card {
+  border-radius: var(--panel-radius) !important;
+}
+
+body :is(.calendar-panel, .booking-summary, .selected-service-price, .doctor-selection-preview,
+         .table-responsive:not(.table-wrap), .alert, .profile-note, .notification-panel, .dropdown-menu) {
+  border-radius: var(--inner-panel-radius) !important;
+}
+
+/* Keep image corners inside the doctor's card without clipping its actions. */
+.doctor-card .doctor-photo-button {
+  border-radius: var(--panel-radius) var(--panel-radius) 0 0;
+  overflow: hidden;
+}
+.quick-card::before, .card.stat-card::before {border-radius: inherit;}
+
+/* The clinic introduction keeps its original pale glass finish. */
+body:not(.login-page) .hero-panel.clinic-hero {
+  background: linear-gradient(145deg, rgba(252,254,255,.92), rgba(242,249,253,.84) 40%, rgba(238,248,252,.82)) !important;
+}
+
+.animated-login .auth-intro .clinic-phone {
+  background: #edf5fa !important;
+  color: #142f45 !important;
+  border-color: #bccfdb !important;
+}
+.animated-login .auth-intro .clinic-phone:focus-visible {
+  outline: 3px solid #fff !important;
+  outline-offset: 3px;
+}
+
+.reception-book,.visit-layout {display:grid;align-items:start;gap:clamp(12px,2vw,28px);}
+.visit-layout,.reception-book {grid-template-columns:minmax(0,1fr);}
+.reception-book > *, .visit-layout > * {min-width:0;}
+@media(min-width:768px){.reception-book{grid-template-columns:minmax(0,.8fr) minmax(0,1fr);}}
+@media(min-width:992px){.visit-layout.is-moving{grid-template-columns:minmax(0,1fr) minmax(310px,.72fr);}}
+.visit-list {container-type:inline-size;}
+.visit-list td,#moveContext {overflow-wrap:anywhere;}
+.visit-actions {display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.visit-actions .btn {white-space:normal;}
+.reception .btn.arrived,.reception .btn.cancel-visit {color:white!important;opacity:1;}
+.reception .btn.arrived {background:#17613b!important;}
+.reception .btn.cancel-visit {background:#a22235!important;}
+.reception-picker .patient-day {padding-inline:1px;}
+.reception-picker .slot-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));}
+@container(max-width:760px){
+ .visit-list table,.visit-list tbody,.visit-list tr {display:block;}
+ .visit-list thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+ .visit-list tr {padding:8px 0;border-bottom:1px solid #acbdcc;}
+ .visit-list td {display:block;padding:4px!important;border:0;}
+ .visit-list td[data-label] {display:grid;grid-template-columns:6.5rem minmax(0,1fr);}
+ .visit-list td[data-label]::before {content:attr(data-label);font-weight:600;}
+}
+.clinic-mark {display:inline-block;vertical-align:middle;flex:none;width:42px;height:42px;}
+.auth-brand .clinic-mark,.error-brand .clinic-mark {margin-inline-end:9px;}
+.login-page :is(.auth-brand,.error-brand) .brand-word {color:#f3faff !important;}
+.arrival-label {display:inline-block;border-radius:12px;padding:5px 10px;background:#d7f4e3;color:#134c32;font-weight:650;}
+@media(max-width:575px){.clinic-mark{width:34px;height:34px;}}
+
+/* Keep the move calendar anchored to the selected visit, not to the list header. */
+#movePanel[hidden]{display:none!important;}
+#movePanel{min-width:0;align-self:start;}
+@media(max-width:991.98px){.visit-list #movePanel{margin-top:12px!important;width:100%;}}
+
+/* High-contrast label for the doctor's primary visit action. */
+.btn.btn-start-visit, .btn.btn-start-visit:hover, .btn.btn-start-visit:focus, .btn.btn-start-visit:active {
+  color:#fff !important;
+  font-weight:700 !important;
+  background:linear-gradient(135deg,#24634f,#174b3a) !important;
+  border-color:#174b3a !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+.btn.btn-start-visit::before {opacity:.18;}
+
+/* Registration: readable clinic contact and telephone field in all states. */
+.login-page .login-card .auth-contact .clinic-phone,
+.login-page .login-card .auth-contact .clinic-phone:hover,
+.login-page .login-card .auth-contact .clinic-phone:focus-visible {
+  background: #edf5fa !important;
+  color: #142f45 !important;
+  border-color: #bccfdb !important;
+  font-weight: 700 !important;
+}
+.login-page .login-card .auth-contact .clinic-phone span { color: #142f45 !important; }
+.login-page .login-card .auth-contact .clinic-phone svg { color: #142f45 !important; }
+.login-page .login-card .auth-contact .clinic-phone:focus-visible {outline: 3px solid #fff !important; outline-offset: 3px;}
+.login-page .login-card .register-phone-input { color: #fff !important; font-weight: 700; background: #183b63 !important; }
+.login-page .login-card .register-phone-input::placeholder { color: #d6e6f7 !important; }
+.login-page .login-card .register-phone-input:focus { color: #fff !important; background: #204a74 !important; }
+
+/* Explicit, high-contrast calendar navigation in every calendar. */
+body .calendar-panel .calendar-month-arrow {
+  display:inline-flex !important; align-items:center; justify-content:center;
+  flex:0 0 42px; width:42px; height:42px; min-height:42px; padding:0 !important;
+  color:#f4fbff !important; background:#37576f !important;
+  border:1px solid #a8c7db !important; border-radius:13px !important;
+  box-shadow:inset 0 1px 0 #ffffff33 !important;
+}
+body .calendar-panel .calendar-month-arrow::before,
+body .calendar-panel .calendar-month-arrow::after {content:none !important;}
+body .calendar-panel .calendar-month-arrow svg {position:relative; z-index:1; flex:none; color:inherit; opacity:1;}
+body .calendar-panel .calendar-month-arrow:hover,
+body .calendar-panel .calendar-month-arrow:focus-visible {background:#466b86 !important; color:#fff !important;}
