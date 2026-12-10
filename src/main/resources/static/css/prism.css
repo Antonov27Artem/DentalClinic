@@ -1,0 +1,66 @@
+/* Prism: optical accents over the light clinical workspace. */
+:root { --prism-dark:#0c1424; --prism-ink:#f3f7ff; --prism-muted:#c4d2e5; --prism-edge:rgba(195,218,250,.31); }
+.login-page {
+  color-scheme:dark; color:var(--prism-ink);
+  background:linear-gradient(110deg,#090f1bd9 0%,#101a2d70 50%,#090f1b66),#0b1020!important;
+  background-attachment:fixed!important;
+}
+
+.auth-intro,.login-card,.error-layout {position:relative;z-index:1;}
+.auth-intro h2 {font-weight:620;letter-spacing:-.055em;line-height:1.13;}
+.auth-intro .auth-brand span {color:#b4dafa;}
+.login-page .login-card {
+  color:var(--prism-ink); background:linear-gradient(145deg,rgba(49,62,88,.78),rgba(12,21,39,.69) 47%,rgba(37,49,71,.76))!important;
+  border:1px solid var(--prism-edge)!important; border-radius:28px!important;
+  backdrop-filter:blur(30px) saturate(155%);-webkit-backdrop-filter:blur(30px) saturate(155%);
+  box-shadow:0 40px 90px #0007,inset 0 1px 1px #e2efff64,inset 1px 0 0 #f1c8f229,inset -1px -1px 2px #8dc8f536!important;
+}
+.login-page .login-card h1 {color:#f7faff!important;font-weight:650;letter-spacing:-.045em;}
+.login-page .login-card .eyebrow,.login-page .login-card .form-label {color:#d5e5f7!important;}
+.login-page .login-card .login-subtitle,.login-page .login-card .small-note,.login-page .login-card .text-muted,.login-page .login-card .form-text {color:#c4d2e5!important;}
+.login-page .login-card a:not(.btn) {color:#c8e9ff!important;}
+.login-page .login-card .form-control,.login-page .login-card .form-select,.login-page .login-card .input-group-text,.password-visibility {
+ background:rgba(9,17,31,.36)!important;color:#f6f9ff!important;border-color:#a9c1e457!important;box-shadow:inset 0 1px 1px #ffffff12!important;
+}
+.login-page .login-card .form-control::placeholder {color:#a7b6cb!important;}
+.login-page .login-card .form-control:focus,.login-page .login-card .form-select:focus {background:#18263fe8!important;border-color:#b4dcff!important;box-shadow:0 0 0 3px #8ecaff33!important;}
+.login-page .login-card .text-danger {color:#ffb5bd!important;}
+.login-page .login-card .btn-primary,.prism-hero .btn-primary {background:linear-gradient(180deg,#ffffff,#c7e2fa)!important;color:#10273d!important;border:1px solid #fff!important;box-shadow:0 6px 24px #a0c7f52b,inset 0 1px 1px #fff!important;}
+.login-page .login-card .btn-primary:hover,.prism-hero .btn-primary:hover {background:#eef8ff!important;box-shadow:0 8px 26px #a0c7f54d!important;}
+.login-page .login-logo {background:linear-gradient(150deg,#b4dcff3b,#1a294c88)!important;border-color:#bdd9ff66!important;color:#e3f2ff!important;box-shadow:inset 0 1px 1px #e9f6ff90,0 12px 25px #0004!important;}
+.login-page .login-logo svg path {stroke:#e3f2ff!important;}
+.password-visibility {display:grid;place-items:center;min-width:46px;border:1px solid;border-left:0;border-radius:0 13px 13px 0;padding:0 12px;}
+.password-visibility svg {width:20px;height:20px;}
+.password-visibility[aria-pressed=true] .eye-slash {display:none;}
+.login-card .input-group:has(.password-visibility) .form-control {border-radius:0!important;}
+.password-visibility:focus-visible {outline:2px solid #b4dcff;outline-offset:3px;}
+/* Dotted optical sculpture, reserved for spacious hero areas. */
+.prism-hero {background:radial-gradient(ellipse at 86% 20%,#2d426a70,transparent 58%),linear-gradient(120deg,#0b1325,#172844 59%,#0b172b)!important;border-color:#c3d6f1a0!important;box-shadow:0 22px 50px #122d4c38,inset 0 1px 1px #c6e7ff66!important;}
+.prism-hero::before {background:linear-gradient(90deg,#0a1427f2 0%,#0b172bb5 42%,transparent 79%),url('../images/prism-ribbons.svg') center/cover!important;opacity:.65;}
+.prism-hero::after {width:clamp(280px,35vw,470px);height:clamp(280px,35vw,470px);right:0;top:50%;bottom:auto;transform:translateY(-50%);background:url('../images/prism-sphere.svg') center/contain no-repeat;border:0;box-shadow:none!important;opacity:.88;}
+.prism-hero .hero-symbol {background:linear-gradient(145deg,#d9f0ff28,#162641a6)!important;backdrop-filter:blur(13px);border:1px solid #cde7ff80;box-shadow:inset 0 1px 2px #dceaff9e,inset -1px -2px 6px #627ac63d,0 18px 40px #040b1e6e!important;}
+.prism-hero .hero-kicker {background:#d7e8ff18!important;border-color:#c9e6ff55!important;color:#e0efff!important;box-shadow:inset 0 1px 1px #ffffff40!important;}
+.prism-hero .hero-copy {color:#d0ddee!important;}
+.clinic-header {border-radius:28px!important;}
+.clinic-links .nav-link.active {background:linear-gradient(145deg,#506e94,#20394f)!important;}
+.notification-menu .notification-panel {background:linear-gradient(145deg,#f9fcffed,#dcecf8ed)!important;backdrop-filter:blur(32px) saturate(165%)!important;}
+/* Error pages: large numeral behind a compact dark glass panel. */
+.prism-error {display:grid!important;place-items:center!important;text-align:center;}
+.error-layout {width:min(100%,720px);padding:24px 0 44px;}
+.error-brand {display:inline-block;font-size:23px;font-weight:750;color:#f1f7ff!important;letter-spacing:-.04em;margin-bottom:20px;}
+.error-brand span {color:#afd8fa;}
+.error-number {font-size:clamp(7rem,21vw,15rem);font-weight:600;line-height:.98;letter-spacing:-.09em;color:#d4e4f5;opacity:.8;text-shadow:0 8px 60px #7fbbff35;}
+.error-card {margin:-30px auto 0;width:min(100%,490px);text-align:center;}
+.error-card .eyebrow {justify-content:center;}
+.error-card h1 {font-size:clamp(1.45rem,4vw,2rem);margin-bottom:14px;}
+.error-card .btn {align-self:center;}
+@media(max-width:850px) {.prism-hero::after {right:-100px;opacity:.32;} .prism-hero::before {opacity:.4;} .login-page {background-position:60% center!important;} }
+@media(max-width:575px) {.login-page .login-card{border-radius:22px!important;} .error-layout{padding:10px 0 25px;} .error-number{font-size:clamp(5rem,24vw,8rem);} .error-card{margin-top:-14px;} }
+@media(prefers-contrast:more) {.login-page .login-card,.dashboard-stats .stat-card,.prism-hero {background:#111c30!important;border-color:#cddfff!important;} .login-page .login-card .form-control {background:#111c30!important;} }
+@keyframes prism-float {
+  0%,100% {transform:translateY(-50%) rotate(-2deg);}
+  50% {transform:translateY(calc(-50% - 6px)) rotate(2deg);}
+}
+@media (min-width:851px) and (prefers-reduced-motion:no-preference) {
+  .prism-hero::after {animation:prism-float 12s ease-in-out infinite;}
+}

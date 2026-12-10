@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Расписание приёма')}"></head><body>
+<div th:replace="~{fragments :: navbar}"></div><main class="container pb-5">
+<div class="page-heading"><div><div class="eyebrow">РАБОЧЕЕ ВРЕМЯ</div><h1>Расписание приёма</h1><p class="text-muted">Создавайте доступные интервалы для записи пациентов.</p></div></div>
+<div class="alert alert-success" th:if="${success}" th:text="${success}"></div><div class="alert alert-danger" th:if="${error}" th:text="${error}"></div><div class="row g-4 align-items-start"><div class="col-lg-5" th:if="${canManage}"><form method="post" th:action="@{/schedule}" th:object="${form}" class="glass-panel p-4">
+<div class="eyebrow mb-2">НОВОЕ РАСПИСАНИЕ</div><h2 class="h4 mb-3">Задать рабочее время</h2>
+<div th:if="${#lists.isEmpty(doctors)}" class="alert alert-info">Нет доступных профилей врачей. Обратитесь к администратору.</div>
+<div class="mb-3" th:if="${admin}"><label class="form-label">Врач *</label><select class="form-select" th:field="*{doctorId}" id="doctorSelect" required><option value="">Выберите врача</option><option th:each="d : ${doctors}" th:value="${d.id}" th:text="${d.fullName + ' — ' + d.specialization}"></option></select><div class="text-danger small" th:errors="*{doctorId}"></div></div>
+<div class="mb-3">
+<label class="form-label">Выберите дату в календаре *</label>
+<div class="calendar-panel border rounded-4 p-3">
+  <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+    <button class="btn btn-sm btn-outline-secondary calendar-month-arrow" type="button" id="calendarPrev" aria-label="Предыдущий месяц"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <strong aria-live="polite" id="calendarMonth" class="text-capitalize">Месяц год</strong>
+    <button class="btn btn-sm btn-outline-secondary calendar-month-arrow" type="button" id="calendarNext" aria-label="Следующий месяц"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="calendar-weekdays mb-2" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+  <div id="scheduleCalendar" class="calendar-days" aria-label="Выбор даты расписания"></div>
+  <div class="d-flex flex-wrap gap-3 small text-muted mt-3"><span><i class="bi bi-circle-fill text-primary me-1"></i>Выбранная дата</span><span><i class="bi bi-circle-fill text-success me-1"></i>Есть расписание</span></div>
+</div>
+<input class="form-control mt-2" type="date" th:field="*{date}" th:min="${today}" id="scheduleDate" required aria-label="Выбранная дата">
+<div class="form-text">Нажмите на плитку календаря, чтобы посмотреть расписание. Создавать интервалы можно только на будущие даты и время.</div>
+<div class="text-danger small" th:errors="*{date}"></div>
+</div>
+<div class="row g-2"><div class="col-6 mb-3"><label class="form-label">Начало *</label><input class="form-control" type="time" th:field="*{startTime}" required><div class="text-danger small" th:errors="*{startTime}"></div></div><div class="col-6 mb-3"><label class="form-label">Окончание *</label><input class="form-control" type="time" th:field="*{endTime}" required><div class="text-danger small" th:errors="*{endTime}"></div></div></div>
+<div class="mb-3"><label class="form-label">Длительность одного приёма</label><input class="form-control" value="1 час" readonly aria-readonly="true"><input type="hidden" th:field="*{slotMinutes}" value="60"></div>
+<p class="small text-muted">Каждый приём длится ровно 1 час. Укажите рабочее время — система автоматически создаст часовые ячейки для записи. Пересекающиеся интервалы автоматически пропускаются.</p><button class="btn btn-primary w-100" type="submit"><i class="bi bi-calendar-plus me-2"></i>Сформировать ячейки для записи</button></form></div>
+<div th:class="${canManage ? 'col-lg-7' : 'col-12'}"><div class="glass-panel p-4"><div class="d-flex justify-content-between align-items-center mb-3"><div><div class="eyebrow">ОПУБЛИКОВАННЫЕ ЧАСЫ</div><h2 class="h4 mb-0" th:text="${allDoctors ? 'Расписание всех врачей' : 'Моё расписание'}">Расписание</h2>
+<div class="small text-muted mt-1" id="selectedScheduleDateLabel"></div></div><span class="badge-soft" id="visibleSlotCount" th:text="'Интервалов: ' + ${#lists.size(slots)}">0</span></div>
+<div id="noSlotsForDate" class="text-center text-muted py-5">Выберите дату в календаре, чтобы посмотреть расписание.</div>
+<section class="doctor-schedule-section mb-4" th:each="d : ${doctors}" th:attr="data-section-doctor=${d.id}">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+    <h3 class="h5 mb-0"><i class="bi bi-person-badge me-2"></i><span th:text="${d.fullName + ' — ' + d.specialization}">ФИО врача</span></h3>
+  </div>
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Дата</th><th>Время</th><th>Действие</th></tr></thead>
+    <tbody>
+      <tr th:each="slot : ${scheduleByDoctor[d.id]}" th:attr="data-date=${#temporals.format(slot.startsAt,'yyyy-MM-dd')},data-doctor-id=${d.id}">
+        <td th:text="${#temporals.format(slot.startsAt,'dd.MM.yyyy')}">Дата</td>
+        <td><strong th:text="${#temporals.format(slot.startsAt,'HH:mm')}"></strong>–<span th:text="${#temporals.format(slot.endsAt,'HH:mm')}"></span></td>
+        <td><details class="mb-2"><summary>Перенести</summary><form method="post" th:action="@{/schedule/{id}/move(id=${slot.id})}"><input class="form-control form-control-sm" type="datetime-local" name="startsAt" required><button class="btn btn-sm btn-outline-primary mt-1">Сохранить</button></form></details><form method="post" th:action="@{/schedule/{id}/delete(id=${slot.id})}" onsubmit="return confirm('Удалить свободный интервал?')"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button></form></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(scheduleByDoctor[d.id])}"><td colspan="3" class="text-muted text-center">Для этого врача расписание ещё не добавлено.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<div class="alert alert-info mt-3 mb-0"><i class="bi bi-shield-check me-2"></i>Занятые интервалы защищены от удаления. Врач видит только своё расписание. Администратор и регистратура видят расписание всех врачей.</div></div></div></div>
+</main><div th:replace="~{fragments :: footer}"></div>
+<style>
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-weekdays span{text-align:center;font-size:.78rem;color:var(--bs-secondary-color);font-weight:600;padding:4px 0}
+.calendar-day{min-height:44px;border:1px solid var(--bs-border-color);border-radius:10px;background:var(--bs-body-bg);color:var(--bs-body-color);font-weight:600;position:relative}
+.calendar-day:hover:not(:disabled){border-color:var(--bs-primary);background:var(--bs-primary-bg-subtle)}
+.calendar-day.is-outside{opacity:.35}.calendar-day.is-today{outline:2px solid var(--bs-info);outline-offset:1px}
+.calendar-day.is-selected{background:var(--bs-primary);border-color:var(--bs-primary);color:#fff}
+.calendar-day.has-schedule:not(.is-selected)::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--bs-success);bottom:4px;left:calc(50% - 3px)}
+.calendar-day.is-selected::after{background:#fff}.calendar-day:disabled{opacity:.3;cursor:not-allowed}
+@media(max-width:480px){.calendar-days{gap:4px}.calendar-day{min-height:38px;border-radius:8px;font-size:.88rem}}
+</style>
+<script>
+(() => {
+ const dateInput=document.getElementById('scheduleDate'),calendar=document.getElementById('scheduleCalendar'),monthLabel=document.getElementById('calendarMonth'),doctorSelect=document.getElementById('doctorSelect');
+ if(!dateInput||!calendar||!monthLabel)return;
+ const today=new Date();today.setHours(0,0,0,0);
+ let selected=dateInput.value?new Date(dateInput.value+'T00:00:00'):new Date(today);
+ let shown=new Date(selected.getFullYear(),selected.getMonth(),1);
+ const monthNames=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+ const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ if (!dateInput.value) dateInput.value=iso(selected);
+ const same=(a,b)=>iso(a)===iso(b);
+ function scheduledDates(){const chosen=doctorSelect?.value||'';return new Set([...document.querySelectorAll('tr[data-date][data-doctor-id]')].filter(row=>!chosen||row.dataset.doctorId===chosen).map(row=>row.dataset.date));}
+ function filterScheduleForDate(){
+  const date=dateInput.value;
+  let total=0;
+  document.querySelectorAll('.doctor-schedule-section').forEach(section=>{
+    let count=0;
+    section.querySelectorAll('tbody tr[data-date]').forEach(row=>{
+      const visible=row.dataset.date===date;
+      row.hidden=!visible;
+      if(visible){count++;total++;}
+    });
+    const empty=section.querySelector('.empty-doctor-row');
+    if(empty)empty.hidden=!!date && count>0;
+    section.hidden=count===0;
+  });
+  const countBadge=document.getElementById('visibleSlotCount');
+  if(countBadge){countBadge.textContent='Интервалов: '+total;countBadge.hidden=!date || total===0;}
+  const label=document.getElementById('selectedScheduleDateLabel');
+  if(label)label.textContent=date?new Date(date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'';
+  const empty=document.getElementById('noSlotsForDate');
+  if(empty){empty.hidden=total>0;empty.textContent=date?'На выбранную дату расписание не опубликовано.':'Выберите дату в календаре, чтобы посмотреть расписание.';}
+}
+let renderedMonth = shown.getTime();
+function render(){
+  const currentMonth = shown.getTime();
+  if (currentMonth === renderedMonth) delete calendar.dataset.slide;
+  else calendar.dataset.slide = currentMonth > renderedMonth ? 'forward' : 'back';
+  renderedMonth = currentMonth;
+  monthLabel.textContent=monthNames[shown.getMonth()]+' '+shown.getFullYear();calendar.replaceChildren();
+  const first=new Date(shown.getFullYear(),shown.getMonth(),1),offset=(first.getDay()+6)%7,start=new Date(first);start.setDate(first.getDate()-offset);
+  const scheduled=scheduledDates();
+  for(let i=0;i<42;i++){const day=new Date(start);day.setDate(start.getDate()+i);const b=document.createElement('button');b.type='button';b.className='calendar-day';b.textContent=day.getDate();b.setAttribute('aria-label',day.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}));
+   if(day.getMonth()!==shown.getMonth())b.classList.add('is-outside');if(same(day,today))b.classList.add('is-today');if(same(day,selected))b.classList.add('is-selected');if(scheduled.has(iso(day)))b.classList.add('has-schedule');
+   b.setAttribute('aria-pressed',String(same(day,selected)));
+   b.addEventListener('click',()=>{selected=day;dateInput.value=iso(day);dateInput.dispatchEvent(new Event('change',{bubbles:true}));calendar.querySelector('.is-selected')?.focus({preventScroll:true});});calendar.appendChild(b);}
+ }
+ document.getElementById('calendarPrev')?.addEventListener('click',()=>{const c=new Date(shown.getFullYear(),shown.getMonth()-1,1);shown=c;render();});
+ document.getElementById('calendarNext')?.addEventListener('click',()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);render();});
+ dateInput.addEventListener('change',()=>{if(dateInput.value){selected=new Date(dateInput.value+'T00:00:00');shown=new Date(selected.getFullYear(),selected.getMonth(),1);render();}filterScheduleForDate();});
+ doctorSelect?.addEventListener('change',()=>{render();filterScheduleForDate();});render();filterScheduleForDate();
+})();
+</script>
+</body></html>

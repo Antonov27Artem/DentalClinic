@@ -1,0 +1,124 @@
+/* Optical surfaces and interaction states. Loaded after the base theme. */
+:root {
+  --lg-edge: rgba(255,255,255,.96);
+  --lg-shadow: 0 18px 42px rgba(30,75,105,.13), 0 3px 8px rgba(30,75,105,.06);
+  --lg-rim: inset 0 2px 1px rgba(255,255,255,.96), inset 1px 0 1px rgba(255,255,255,.85), inset -1px -2px 2px rgba(109,165,196,.24);
+}
+body:not(.login-page) {
+  background: radial-gradient(ellipse at 9% 12%,#b5deef 0%,transparent 42%),
+    radial-gradient(ellipse at 90% 20%,#c9d6f4 0%,transparent 39%),
+    radial-gradient(ellipse at 74% 94%,#b7e6df 0%,transparent 43%),
+    linear-gradient(145deg,#f3f9ff,#e6eff6 52%,#f4f9fc)!important;
+  background-attachment: fixed!important;
+}
+body:not(.login-page)::after {
+  background: radial-gradient(ellipse at 20% 28%,rgba(107,181,225,.32),transparent 37%),radial-gradient(ellipse at 82% 70%,rgba(115,183,187,.23),transparent 39%)!important;
+}
+.clinic-header {
+  background: linear-gradient(105deg,rgba(255,255,255,.80),rgba(226,242,252,.60) 42%,rgba(246,250,255,.79))!important;
+  border-color:var(--lg-edge)!important;
+  box-shadow:var(--lg-shadow),var(--lg-rim)!important;
+  backdrop-filter:blur(32px) saturate(180%); -webkit-backdrop-filter:blur(32px) saturate(180%);
+}
+.clinic-links { gap:5px 8px; }
+.clinic-links .nav-link { border-radius:999px; transition:background .22s ease, box-shadow .22s ease, color .22s ease; }
+.clinic-links .nav-link.active {
+  background:linear-gradient(180deg,rgba(255,255,255,.21),transparent 55%),linear-gradient(125deg,#4f8bab,#28536e)!important;
+  box-shadow:0 6px 16px rgba(38,89,121,.25),inset 0 1px 1px #ffffff90,inset 0 -2px 3px #153d5c55!important;
+}
+.clinic-links .nav-link:hover { box-shadow:inset 0 1px 1px #fff,0 3px 9px #466e8e12; }
+.card,.glass-panel,.form-card,.doctor-card,.portrait-editor {
+  background:linear-gradient(150deg,rgba(255,255,255,.87) 0%,rgba(239,249,255,.68) 43%,rgba(220,238,249,.63) 100%)!important;
+  border:1px solid var(--lg-edge)!important;
+  box-shadow:var(--lg-shadow),var(--lg-rim)!important;
+}
+.table-wrap {
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(233,245,251,.84))!important;
+  box-shadow:var(--lg-shadow),var(--lg-rim)!important;
+}
+.stat-card::after {
+  width:170px;height:170px;right:-58px;top:-76px;
+  background:radial-gradient(circle at 30% 25%,#ffffffcc 0%,#a5d9f36b 40%,#91b9dd32 64%,transparent 72%)!important;
+  filter:none;
+}
+.stat-card:nth-child(even)::after { opacity:.8; }
+.stat-number {font-variant-numeric:tabular-nums;}
+.stat-icon,.quick-icon,.clinic-brand .brand-mark,.login-logo {
+  background:linear-gradient(150deg,#ffffffed 0%,#e0f2ffbd 37%,#a9d1e8a6 100%)!important;
+  color:#245d79!important;border:1px solid #fff!important;
+  box-shadow:inset 0 2px 2px #fff,inset 0 -3px 5px #6c9eb52b,0 8px 18px #3a799a26!important;
+}
+.clinic-brand .brand-mark svg {color:#265c79;stroke:currentColor!important;}
+.clinic-brand .brand-mark svg path {stroke:currentColor!important;}
+.quick-card,.stat-card,.doctor-card {transition:box-shadow .25s ease,background .25s ease!important;}
+@media (hover:hover) {
+  .quick-card:hover,.stat-card:hover,.doctor-card:hover {
+    box-shadow:0 20px 46px rgba(37,87,117,.22),inset 0 2px 1px #fff,inset 0 -2px 2px #9ac2da88!important;
+    background:linear-gradient(140deg,#ffffffeb,#d9edf9ce)!important;
+  }
+}
+.hero-panel,.team-hero {
+  background:radial-gradient(ellipse at 88% 12%,#9dd6f064,transparent 39%),radial-gradient(ellipse at 73% 100%,#6acbc34d,transparent 45%),linear-gradient(122deg,#102b40 0%,#204c68 56%,#397b99 100%)!important;
+  box-shadow:0 27px 60px #123c5b40,inset 0 2px 1px #ffffff80,inset 0 -2px 4px #0f344d70!important;
+}
+.hero-panel::before {
+  background:linear-gradient(127deg,transparent 42%,#ccefff18 53%,#ffffff30 55%,#a6d9fc09 62%,transparent 72%)!important;
+}
+.hero-panel::after {
+  width:390px;height:390px;right:-112px;bottom:-240px;
+  border:1px solid #e6f8ff70;
+  box-shadow:0 0 0 22px #d9f6ff14,0 0 0 47px #c5f4ff0d,0 0 0 79px #d7efff09,inset 0 0 40px #b1e6ff20!important;
+}
+.hero-symbol {
+  border-radius:38px!important;
+  background:radial-gradient(ellipse at 24% 14%,#ffffff85,transparent 53%),linear-gradient(145deg,#b6e4fb66,#427eaa3b 52%,#10365088)!important;
+  box-shadow:inset 1px 2px 3px #ffffffb0,inset -3px -5px 12px #163c5b66,0 22px 48px #071e384d!important;
+}
+.btn-primary {
+  background:linear-gradient(180deg,#ffffff27,transparent 48%),linear-gradient(125deg,#4d86a5,#24536e)!important;
+  box-shadow:0 8px 19px #245e803b,inset 0 2px 1px #ffffff75,inset 0 -2px 3px #173a5155!important;
+}
+.btn-outline-primary,.btn-outline-secondary,.btn-secondary,.clinic-logout,.clinic-menu-toggle,.notification-toggle {
+  background:linear-gradient(155deg,#ffffffed,#d9eef9b3)!important;
+  box-shadow:0 5px 14px #2c668b18,inset 0 2px 1px #fff,inset 0 -2px 2px #9ac2da45!important;
+}
+.btn:not(:disabled):active,.notification-toggle:active,.clinic-logout:active {transform:translateY(1px)!important;box-shadow:inset 0 2px 5px #12384d33!important;}
+.form-control,.form-select {background:rgba(255,255,255,.91)!important;}
+.form-control:focus,.form-select:focus {background:#fff!important;box-shadow:0 0 0 4px #4e97c12c,inset 0 1px 2px #12384d0c!important;}
+.notification-menu .notification-panel,.dropdown-menu,.modal-content {
+  background:linear-gradient(135deg,#fcfefff5,#e2f2fbe8)!important;
+  box-shadow:0 24px 60px #153e5e3d,var(--lg-rim)!important;
+}
+.notification-entry.unread {background:linear-gradient(100deg,#b8def16b,#e0f1fa6b)!important;}
+.notification-toggle[aria-expanded=true] {box-shadow:inset 0 2px 5px #2e668b30,0 0 0 3px #a0cde84d!important;}
+.clinic-footer {background:linear-gradient(120deg,#ffffffb8,#e3f2f8aa)!important;box-shadow:0 10px 24px #25567612,var(--lg-rim)!important;}
+.login-page {
+  background:radial-gradient(ellipse at 13% 17%,#5b9dc085,transparent 40%),radial-gradient(ellipse at 88% 75%,#5c8fc787,transparent 42%),radial-gradient(ellipse at 36% 100%,#3f99985e,transparent 44%),linear-gradient(138deg,#0d263b,#1d4863 56%,#122e47)!important;
+}
+.login-card {
+  background:linear-gradient(145deg,#ffffffed,#e4f2fbea 61%,#d1e9f4e8)!important;
+  border-radius:30px!important;
+  box-shadow:0 28px 80px #061e3b65,inset 0 2px 1px #fff,inset 0 -3px 5px #7fadc545!important;
+}
+.auth-brand {text-shadow:0 4px 28px #b0e8ff40;}
+.auth-intro .clinic-phone {padding:10px 15px;border:1px solid #d5f3ff70;border-radius:999px;background:#d7efff18;box-shadow:inset 0 1px 1px #ffffff40;}
+@media(max-width:575px) {
+  .clinic-header {backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);}
+  .login-card {border-radius:24px!important;}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}
+}
+@media(prefers-contrast:more) {
+  .card,.glass-panel,.table-wrap,.clinic-header,.clinic-footer,.login-card {background:#fff!important;border-color:#7593a6!important;}
+}
+.login-logo svg path {stroke:#265c79!important;}
+/* Keep the optical gradient continuous on long pages. */
+body:not(.login-page) {background-attachment:scroll!important;background-color:#e6eff6!important;}
+.quick-card {flex-direction:row;align-items:center;text-align:left;}
+@media(min-width:1200px) {
+  .dashboard-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-left:0;margin-right:0;}
+  .dashboard-stats > div {width:auto;max-width:none;padding:0;margin:0;}
+  .dashboard-stats .stat-card {padding:20px;}
+}
+@media(min-width:1200px){.dashboard-stats{margin-top:16px;}}

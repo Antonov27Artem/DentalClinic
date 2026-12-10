@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout :: head('Обзор')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="container pb-4">
+    <section class="hero-panel prism-hero mb-4">
+        <div class="row align-items-center position-relative" style="z-index:1">
+            <div class="col-lg-8">
+                
+                <h1 class="hero-title mt-3 mb-3">Рабочий стол клиники</h1>
+                <p class="hero-copy mb-4">Приёмы, картотека пациентов и расписание врачей.</p>
+                <a class="btn btn-primary" th:href="@{/patients/new}" sec:authorize="hasAnyRole('ADMIN','REGISTRAR')"><i class="bi bi-person-plus me-2"></i>Зарегистрировать пациента <i class="bi bi-arrow-up-right ms-2"></i></a>
+                <a class="btn btn-primary" th:href="@{/patients}" sec:authorize="hasRole('DOCTOR')"><i class="bi bi-people me-2"></i>Открыть список пациентов <i class="bi bi-arrow-up-right ms-2"></i></a>
+            </div>
+            <div class="col-lg-4 d-flex justify-content-lg-end justify-content-start">
+                <div class="hero-symbol" aria-label="Логотип ДенталКлиника"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M15.2 7.5c-5.2 0-8.2 4.1-7.5 10.1.5 4.2 2.4 7.2 3.8 11.6 1.1 3.6 1.4 10.4 4.6 10.4 2.5 0 2.6-8.9 7.9-8.9s5.4 8.9 7.9 8.9c3.2 0 3.5-6.8 4.6-10.4 1.4-4.4 3.3-7.4 3.8-11.6.7-6-2.3-10.1-7.5-10.1-3.4 0-5.5 2.2-8.8 2.2s-5.4-2.2-8.8-2.2Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M34.5 7.5v5.5M31.75 10.25h5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".8"/></svg></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-heading">
+        <div><div class="eyebrow">АНАЛИТИКА И УЧЁТ</div><h2>Клиника в цифрах</h2></div>
+    </div>
+    <div class="row g-3 dashboard-stats">
+        <div class="col-sm-6 col-xl-3" sec:authorize="hasRole('ADMIN')"><div class="card stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div class="stat-label">Всего пользователей</div><div class="stat-number" th:text="${userCount}">0</div></div></div>
+        <div class="col-sm-6 col-xl-3" sec:authorize="hasRole('ADMIN')">
+          <div class="card stat-card"><div class="stat-label">Среднее ожидание свободного приёма</div>
+            <div class="stat-number" th:text="${nextSlotWait}"></div>
+            <small>До ближайшего свободного часа у каждого врача с открытой записью</small>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3" sec:authorize="hasAnyRole('ADMIN','REGISTRAR','DOCTOR')"><div class="card stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div class="stat-label">Всего пациентов</div><div class="stat-number" th:text="${patientCount}">0</div><a class="stat-link" th:href="@{/patients}">Перейти к картотеке <i class="bi bi-arrow-up-right ms-1"></i></a></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="stat-icon"><i class="bi bi-person-badge"></i></div><div class="stat-label">Специалисты</div><div class="stat-number" th:text="${doctorCount}">0</div><a class="stat-link" th:href="@{/doctors}">Команда клиники <i class="bi bi-arrow-up-right ms-1"></i></a></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="stat-icon"><i class="bi bi-heart-pulse"></i></div><div class="stat-label">Тарифы врачей</div><div class="stat-number" th:text="${serviceCount}">0</div><a class="stat-link" th:href="@{/services}">Открыть каталог <i class="bi bi-arrow-up-right ms-1"></i></a></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="stat-icon"><i class="bi bi-calendar2-check"></i></div><div class="stat-label">Записи на приём</div><div class="stat-number" th:text="${appointmentCount}">0</div></div></div>
+    </div>
+
+    <div class="section-heading">
+        <div><div class="eyebrow">НАВИГАЦИЯ</div><h2>Рабочие разделы</h2><p>Быстрый доступ к основным справочникам</p></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4" sec:authorize="hasAnyRole('ADMIN','REGISTRAR','DOCTOR')"><a class="card quick-card" th:href="@{/patients}"><span class="quick-icon"><i class="bi bi-person-lines-fill"></i></span><span><strong>Картотека пациентов</strong><small class="d-block text-muted mt-1">Данные и история обращений</small></span><i class="bi bi-arrow-up-right ms-auto text-muted"></i></a></div>
+        <div class="col-md-4" sec:authorize="hasAnyRole('ADMIN','REGISTRAR')"><a class="card quick-card" th:href="@{/doctors}"><span class="quick-icon"><i class="bi bi-clipboard2-pulse"></i></span><span><strong>Команда специалистов</strong><small class="d-block text-muted mt-1">Врачи и специализации</small></span><i class="bi bi-arrow-up-right ms-auto text-muted"></i></a></div>
+        <div class="col-md-4" sec:authorize="hasAnyRole('ADMIN','REGISTRAR')"><a class="card quick-card" th:href="@{/services}"><span class="quick-icon"><i class="bi bi-list-check"></i></span><span><strong>Стоимость приёма</strong><small class="d-block text-muted mt-1">Тарифы по специалистам</small></span><i class="bi bi-arrow-up-right ms-auto text-muted"></i></a></div>
+    </div>
+</main>
+<div th:replace="~{fragments :: footer}"></div>
+</body></html>

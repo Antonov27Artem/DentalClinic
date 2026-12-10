@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{layout :: head('Карточка пациента')}"></head><body>
+<div th:replace="~{fragments :: navbar}"></div><main class="container pb-5" style="max-width:820px">
+<h1 th:text="${pageTitle} ?: (${patient.id == null} ? 'Добавление пациента' : 'Редактирование пациента')">Пациент</h1>
+<form method="post" th:action="@{/patients}" th:object="${patient}" class="card form-card">
+<input type="hidden" th:field="*{id}">
+<div class="mb-3"><label class="form-label">ФИО *</label><input class="form-control" th:field="*{fullName}"><div class="text-danger" th:errors="*{fullName}"></div></div>
+<div class="mb-3"><label class="form-label">Дата рождения *</label><input class="form-control" type="date" th:field="*{birthDate}"><div class="text-danger" th:errors="*{birthDate}"></div></div>
+<div class="mb-3"><label class="form-label">Телефон</label><input class="form-control" th:field="*{phone}"></div>
+<div class="mb-3"><label class="form-label">Электронная почта</label><input class="form-control" type="email" th:field="*{email}"><div class="text-danger" th:errors="*{email}"></div></div>
+<div class="mb-3"><label class="form-label">Адрес</label><input class="form-control" th:field="*{address}"></div>
+<div class="mb-3"><label class="form-label" for="policyNumber">Полис ОМС</label><input class="form-control" th:field="*{policyNumber}" type="text" inputmode="numeric" maxlength="16" minlength="16" pattern="[0-9]{16}" autocomplete="off" spellcheck="false" data-policy-input aria-describedby="policyHint policyCount" title="Ровно 16 цифр, без пробелов" placeholder="16 цифр"><div id="policyHint" class="form-text">Ровно 16 цифр без пробелов. Если полиса нет, оставьте поле пустым.</div><div id="policyCount" class="small mt-1" data-policy-count aria-live="polite"></div><div class="text-danger" th:errors="*{policyNumber}"></div></div><div><button class="btn btn-primary">Сохранить</button> <a class="btn btn-secondary" th:href="@{/patients}">Отмена</a></div></form></main><div th:replace="~{fragments :: footer}"></div></body></html>
